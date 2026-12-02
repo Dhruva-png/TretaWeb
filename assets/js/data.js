@@ -238,3 +238,10 @@ window.TRETA_BENCH = [
 ];
 
 window.TRETA_HOURLY = { price: 199 };
+
+/* Client proof. The "Clients" section stays hidden until this has real entries.
+   Only add genuine quotes you have permission to publish, e.g.:
+   { quote: "Live in 9 days, and the WhatsApp bot answers half our enquiries.",
+     name: "Full Name", role: "Founder", company: "Company LLC", result: "9 days to launch" }
+*/
+window.TRETA_PROOF = [];

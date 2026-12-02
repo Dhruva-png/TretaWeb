@@ -26,9 +26,19 @@ Edit `assets/js/data.js`. Service rows, pricing cards, the Launch Kit totals, th
 
 Each service belongs to one of five pillars (Build, Brand, Run, Protect, Automate), which sets its colour from the Treta spectrum.
 
+## Add client proof
+
+The "Clients" section stays hidden until `window.TRETA_PROOF` in `assets/js/data.js` has entries. Add only real quotes you have permission to publish: `{ quote, name, role, company, result }`.
+
+## How visitors reach you
+
+- WhatsApp is the main route: hero, each pricing card, the quote builder, the contact form and a sticky bar on phones all open a chat with the details filled in.
+- Email is the second route (the form's "Send by email" opens the visitor's email app).
+- Quote builder picks are saved in the visitor's browser and can be shared as a link (`?q=web:1,care:0`).
+
 ## Before going live
 
-- Contact email `sandeep@tretaworld.com` and WhatsApp `+971 52 972 9294` come from tretaworld.com. Swap them in `index.html` and `main.js` if TretaWeb should use its own.
+- Contact email `sandeep@tretaworld.com` and WhatsApp `+971 52 972 9294` come from tretaworld.com. Swap them in `index.html` (search `971529729294`) and `main.js` (`EMAIL`, `WA_NUMBER`) if TretaWeb should use its own.
 - The contact form opens the visitor's email app (`mailto:`). Swap for Formspree, Netlify Forms or your own endpoint to store submissions.
 - Confirm these promises match how you work: 48h fixed quotes, Pay in 3 (0% on projects over AED 3,000), 30-day bug warranty, 30-day cancellation, 15% yearly discount, AED 199/hr ad-hoc rate, Launch Kit at AED 3,999.
 

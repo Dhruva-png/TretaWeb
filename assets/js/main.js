@@ -11,6 +11,8 @@
   const KIT = window.TRETA_KIT;
   const BENCH = window.TRETA_BENCH || [];
   const EMAIL = "sandeep@tretaworld.com";
+  const WA_NUMBER = "971529729294";
+  const STORE_KEY = "tretaweb-quote";
   const YEARLY_OFF = 0.15;
   const SPLIT_FROM = 3000;
 
@@ -42,6 +44,16 @@
     return "AED 60,000+";
   };
   const set = (sel, html) => { const el = $(sel); if (el) el.innerHTML = html; };
+  const waLink = (text) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+  function openWA(text) {
+    const a = document.createElement("a");
+    a.href = waLink(text);
+    a.target = "_blank";
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
 
   function tweenText(el, to, show) {
     if (!el) return;
@@ -109,6 +121,26 @@
   set("#need-checks", CATS.map((c) =>
     `<label class="chk"><input type="checkbox" name="need" value="${c.id}"><span><i class="dot" style="--c:${pillar(c.pillar).color}"></i>${esc(c.tab)}</span></label>`
   ).join(""));
+
+  /* hero "I need" shortcuts: jump straight to the right pricing tab */
+  const NEEDS = [["web", "A website"], ["apps", "A mobile app"], ["design", "A brand"], ["managed", "IT support"], ["security", "Security"], ["ai", "AI & automation"]];
+  set("#need-chips", NEEDS.filter(([id]) => cat(id)).map(([id, label]) =>
+    `<a class="chip" href="#pricing" data-tab="${id}"><i class="dot" style="--c:${pillar(cat(id).pillar).color}"></i>${esc(label)}</a>`
+  ).join(""));
+
+  /* client proof: only rendered once real entries exist in data.js */
+  const PROOF = window.TRETA_PROOF || [];
+  const proofSec = $("#proof");
+  if (proofSec && PROOF.length) {
+    set("#proof-grid", PROOF.map((p, i) =>
+      `<figure class="proof reveal" style="--d:${i % 3}">
+        ${p.result ? `<div class="proof-result">${esc(p.result)}</div>` : ""}
+        <blockquote>“${esc(p.quote)}”</blockquote>
+        <figcaption><b>${esc(p.name)}</b>${esc([p.role, p.company].filter(Boolean).join(", "))}</figcaption>
+      </figure>`
+    ).join(""));
+    proofSec.hidden = false;
+  }
 
   /* ---------- launch kit ---------- */
   if (KIT) {
@@ -180,6 +212,7 @@
         ${market}
         <ul class="t-feats">${t.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
         <a href="#contact" class="btn ${t.popular ? "btn-light" : "btn-out"} btn-block" data-enquire="${c.id}|${esc(t.name)}">Choose ${esc(t.name)} <span class="arr" aria-hidden="true">→</span></a>
+        <a class="t-ask" href="${waLink(`Hello TretaWeb, I have a question about ${t.name} (${c.name}, from ${fmt(t.price)}${per(t)}).`)}" target="_blank" rel="noopener">Questions? Ask on WhatsApp</a>
       </article>`;
     }).join("");
   }
@@ -325,6 +358,8 @@
   /* ---------- quote builder ---------- */
   const list = $("#builder-list");
   const sendBtn = $("#send-quote");
+  const emailBtn = $("#email-quote");
+  const copyBtn = $("#copy-quote");
   const picks = {};
   let quote = { items: [], once: 0, month: 0, year: 0 };
 
@@ -366,8 +401,41 @@
         ).join("")
       : '<li class="empty">Nothing picked yet.</li>');
 
-    if (sendBtn) sendBtn.disabled = !items.length;
+    [sendBtn, emailBtn, copyBtn].forEach((b) => { if (b) b.disabled = !items.length; });
     quote = { items, once, month, year };
+  }
+
+  function quoteText() {
+    const lines = quote.items.map(({ c, t }) =>
+      `- ${c.name}: ${t.name} (${fmt(t.price)}${per(t)}${t.monthly ? ` + ${fmt(t.monthly)}/mo` : ""})`
+    );
+    return [
+      "Quote builder estimate:",
+      ...lines,
+      "",
+      `One-time: ${fmt(quote.once)}`,
+      `Monthly: ${fmt(quote.month)}`,
+      `First-year total: ${fmt(quote.year)} (excl. 5% VAT)`
+    ].join("\n");
+  }
+
+  /* picks are kept on this device and can be shared as ?q=web:1,apps:1 */
+  const pickString = () => Object.keys(picks).filter((id) => picks[id] >= 0).map((id) => `${id}:${picks[id]}`).join(",");
+  function saveQuote() {
+    try { localStorage.setItem(STORE_KEY, pickString()); } catch (e) { /* storage unavailable */ }
+  }
+  function applyPicks(str) {
+    if (!str || !list) return 0;
+    let n = 0;
+    str.split(",").forEach((part) => {
+      const [id, raw] = part.split(":");
+      const c = cat(id), i = parseInt(raw, 10);
+      if (!c || !(i >= 0 && i < c.tiers.length)) return;
+      picks[id] = i;
+      n++;
+      $$(`.seg button[data-c="${id}"]`, list).forEach((x) => x.setAttribute("aria-pressed", String(+x.dataset.t === i)));
+    });
+    return n;
   }
 
   if (list) {
@@ -389,58 +457,91 @@
       picks[b.dataset.c] = +b.dataset.t;
       $$(`.seg button[data-c="${b.dataset.c}"]`, list).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
       recalc();
+      saveQuote();
     });
   }
+
+  let shared = "";
+  let stored = "";
+  try { shared = new URLSearchParams(window.location.search).get("q") || ""; } catch (e) { /* old browser */ }
+  try { stored = localStorage.getItem(STORE_KEY) || ""; } catch (e) { /* storage unavailable */ }
+  const loadedShared = applyPicks(shared) > 0;
+  if (!loadedShared) applyPicks(stored);
   recalc();
+  if (loadedShared) {
+    saveQuote();
+    const goToBuilder = () => { const b = $("#builder"); if (b) b.scrollIntoView({ behavior: "instant" }); };
+    if (document.readyState === "complete") goToBuilder();
+    else window.addEventListener("load", goToBuilder, { once: true });
+    setTimeout(() => toast("Shared quote loaded. Change anything you like."), 600);
+  }
 
   if (sendBtn) sendBtn.addEventListener("click", () => {
     if (!quote.items.length) return;
-    const lines = quote.items.map(({ c, t }) =>
-      `- ${c.name}: ${t.name} (${fmt(t.price)}${per(t)}${t.monthly ? ` + ${fmt(t.monthly)}/mo` : ""})`
-    );
-    const message = [
-      "Quote builder estimate:",
-      ...lines,
-      "",
-      `One-time: ${fmt(quote.once)}`,
-      `Monthly: ${fmt(quote.month)}`,
-      `First-year total: ${fmt(quote.year)} (excl. 5% VAT)`
-    ].join("\n");
+    openWA(`Hello TretaWeb, I'd like a fixed quote for this:\n\n${quoteText()}`);
+  });
+
+  if (emailBtn) emailBtn.addEventListener("click", () => {
+    if (!quote.items.length) return;
     prefill({
-      message,
+      message: quoteText(),
       needs: quote.items.map((i) => i.c.id),
       budget: quote.once > 0 ? budgetFor(quote.once, "once") : "Monthly plan"
     });
     const contact = $("#contact");
     if (contact) contact.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
-    toast("Quote added to the form. Add your name and email, then send.");
+    toast("Quote added to the form. Add your name, then send.");
+  });
+
+  if (copyBtn) copyBtn.addEventListener("click", () => {
+    if (!quote.items.length) return;
+    const url = `${window.location.origin}${window.location.pathname}?q=${encodeURIComponent(pickString())}#builder`;
+    const done = () => toast("Link copied. Share it with your co-founder or team.");
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(url).then(done, () => window.prompt("Copy this link:", url));
+    } else {
+      window.prompt("Copy this link:", url);
+    }
   });
 
   /* ---------- contact form ---------- */
+  /* Two ways to send: WhatsApp (needs a name only) or email (needs a valid email too). */
   if (form) form.addEventListener("submit", (e) => {
     e.preventDefault();
+    const via = e.submitter && e.submitter.value === "email" ? "email" : "wa";
     const note = $("#form-note");
     const name = F("name"), email = F("email"), company = F("company");
     const nameV = name.value.trim(), emailV = email.value.trim(), companyV = company ? company.value.trim() : "";
+    const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailV);
     const badName = !nameV;
-    const badEmail = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailV);
+    const badEmail = via === "email" ? !validEmail : emailV !== "" && !validEmail;
     name.closest(".field").classList.toggle("err", badName);
     email.closest(".field").classList.toggle("err", badEmail);
     if (badName || badEmail) {
-      if (note) { note.textContent = "Please add your name and a valid email."; note.className = "fine light err"; }
+      const msg = badName && badEmail ? "Please add your name and a valid email."
+        : badName ? "Please add your name."
+        : emailV ? "Please check your email address."
+        : "Add your email, or send on WhatsApp instead.";
+      if (note) { note.textContent = msg; note.className = "fine light err"; }
       (badName ? name : email).focus();
       return;
     }
     const needs = $$('input[name="need"]:checked', form).map((i) => (cat(i.value) || {}).name).filter(Boolean);
     const body = [
       `Name: ${nameV}`,
-      `Email: ${emailV}`,
+      emailV ? `Email: ${emailV}` : "",
       `Company: ${companyV || "-"}`,
       `Budget: ${F("budget").value}`,
       `Needs: ${needs.join(", ") || "-"}`,
       "",
       F("message").value.trim()
-    ].join("\n");
+    ].filter((line, i) => line !== "" || i === 5).join("\n");
+
+    if (via === "wa") {
+      openWA(`Hello TretaWeb,\n\n${body}`);
+      if (note) { note.textContent = "WhatsApp is opening with your message. Just press send."; note.className = "fine light ok"; }
+      return;
+    }
     const subject = `TretaWeb enquiry from ${nameV}${companyV ? ` (${companyV})` : ""}`;
     window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     if (note) { note.textContent = `Opening your email app. If nothing opens, write to ${EMAIL}.`; note.className = "fine light ok"; }
@@ -498,6 +599,17 @@
   $$("#mobile-menu a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
   window.addEventListener("resize", () => { if (window.innerWidth > 1000) setMenu(false); });
+
+  /* phone quote bar: shows once the hero is gone, hides over the contact form and footer */
+  const mbar = $("#mbar");
+  if (mbar && "IntersectionObserver" in window) {
+    const blocking = new Set();
+    const mio = new IntersectionObserver((entries) => {
+      entries.forEach((en) => (en.isIntersecting ? blocking.add(en.target) : blocking.delete(en.target)));
+      mbar.classList.toggle("show", blocking.size === 0);
+    }, { rootMargin: "0px 0px -35% 0px" });
+    [$(".hero"), $("#contact"), $(".footer")].forEach((el) => el && mio.observe(el));
+  }
 
   const onScroll = () => { if (nav) nav.classList.toggle("scrolled", window.scrollY > 8); };
   window.addEventListener("scroll", onScroll, { passive: true });
