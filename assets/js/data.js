@@ -1,229 +1,240 @@
-/* TretaWeb pricing data (USD).
-   market = typical 2026 range from public pricing guides:
-   [low, high]  -> numeric range used for "x% under market"
-   marketNote   -> shown instead when a clean range doesn't exist
-   unit: once | mo | user | workload
+/* TretaWeb pricing (AED, excluding 5% VAT). Startup-first.
+   market     = typical 2026 UAE range [low, high] in AED, used for "% under"
+   marketNote = text shown instead of the range when a clean range doesn't exist
+   unit       = once | mo
+   pillar     = 1..5 (Build, Brand, Run, Protect, Automate) -> Treta spectrum colour
 */
+window.TRETA_PILLARS = [
+  { n: 1, name: "Build", color: "#cf2a1e", ink: "#a8221a" },
+  { n: 2, name: "Brand", color: "#e8772e", ink: "#b34a12" },
+  { n: 3, name: "Run", color: "#e3b023", ink: "#8a6500" },
+  { n: 4, name: "Protect", color: "#6aa31f", ink: "#4a7a10" },
+  { n: 5, name: "Automate", color: "#1f7a3a", ink: "#1f7a3a" }
+];
+
 window.TRETA_PRICING = [
   {
-    id: "web",
-    tab: "Websites",
-    name: "Web Design & Development",
-    intro: "Fast, beautiful sites built to convert — on a CMS your team can actually use.",
+    id: "web", pillar: 1, tab: "Websites", name: "Websites",
+    line: "Fast, bilingual-ready sites on a CMS your team can run.",
+    intro: "Fast sites that look established on day one. Arabic version available on every plan.",
     tiers: [
       {
-        name: "Launch", price: 1190, unit: "once", market: [1500, 7000],
-        blurb: "Get online fast, and look the part.",
-        features: ["Up to 5 custom-designed pages", "Mobile-first, sub-2s load time", "Contact form + maps", "On-page SEO & analytics", "2 revision rounds", "Live in ~2 weeks"]
+        name: "Launch Page", price: 999, unit: "once", market: [1500, 4000],
+        blurb: "One page. Live this week.",
+        features: ["Single scrolling page", "Mobile-first design", "Contact form + WhatsApp button", "Google Maps & analytics", "1 revision round", "Live in ~5 days"]
       },
       {
-        name: "Business", price: 3490, unit: "once", market: [5000, 15000], popular: true,
-        blurb: "A full site your team can run.",
-        features: ["Up to 15 pages + blog", "Easy CMS: edit without us", "Booking, quote or lead forms", "Speed, SEO & schema markup", "Copy polish on key pages", "Live in ~4 weeks"]
+        name: "Startup Site", price: 2499, unit: "once", market: [3500, 8000], popular: true,
+        blurb: "Everything a young company needs.",
+        features: ["Up to 6 pages", "Easy CMS, edit without us", "Lead & booking forms", "On-page SEO & speed setup", "Arabic version +AED 699", "Live in ~2 weeks"]
       },
       {
-        name: "Commerce", price: 3990, unit: "once", market: [5000, 15000],
-        blurb: "Sell online from day one.",
-        features: ["Shopify or WooCommerce build", "Up to 200 products imported", "Payments, shipping & tax", "Abandoned-cart & order emails", "Inventory + team training", "Live in ~5 weeks"]
+        name: "Online Store", price: 4499, unit: "once", market: [5500, 25000],
+        blurb: "Sell online across the UAE.",
+        features: ["Shopify or WooCommerce", "Up to 100 products loaded", "Cards, Apple Pay, Tabby/Tamara", "Shipping & 5% VAT setup", "Order & cart emails", "Live in ~3 weeks"]
       }
     ]
   },
   {
-    id: "apps",
-    tab: "Mobile apps",
-    name: "Mobile Apps",
-    intro: "iOS and Android from one codebase. Ship sooner, spend less, keep quality high.",
+    id: "apps", pillar: 1, tab: "Mobile apps", name: "Mobile Apps",
+    line: "iOS and Android from one codebase, from MVP to scale.",
+    intro: "iOS and Android from one codebase. Build the smallest thing that proves the idea, then grow it.",
     tiers: [
       {
-        name: "MVP", price: 7900, unit: "once", market: [10000, 40000],
-        blurb: "Test your idea with real users.",
-        features: ["iOS + Android, one codebase", "Up to 10 screens", "Sign-in, profiles & push", "Simple cloud backend", "App Store & Play submission", "~6–8 weeks"]
+        name: "Lite", price: 14999, unit: "once", market: [25000, 40000],
+        blurb: "Prove the idea with real users.",
+        features: ["iOS + Android, one codebase", "Up to 8 screens", "Sign-in & profiles", "Simple cloud backend", "Store submission", "~5–6 weeks"]
       },
       {
-        name: "Launch", price: 15900, unit: "once", market: [20000, 60000], popular: true,
-        blurb: "A polished app, ready to grow.",
-        features: ["Everything in MVP", "Up to 25 screens", "Payments & subscriptions", "Admin dashboard", "Analytics & crash reporting", "~10–12 weeks"]
+        name: "MVP", price: 24999, unit: "once", market: [40000, 80000], popular: true,
+        blurb: "Investor-ready, launch-ready.",
+        features: ["Everything in Lite", "Up to 20 screens", "Payments & subscriptions", "Admin dashboard", "Push, analytics & crash reports", "~8–10 weeks"]
       },
       {
-        name: "Scale", price: 39000, unit: "once", market: [50000, 120000],
+        name: "Scale", price: 59000, unit: "once", market: [80000, 200000],
         blurb: "Complex products, built to last.",
-        features: ["Custom UX + design system", "Real-time features & integrations", "Offline mode, advanced security", "Automated tests + CI/CD", "Dedicated PM & QA", "Phased delivery"]
+        features: ["Custom design system", "Real-time features & integrations", "UAE Pass / KYC ready", "Automated tests + CI/CD", "Dedicated PM & QA", "Phased delivery"]
       }
     ]
   },
   {
-    id: "managed",
-    tab: "Managed IT",
-    name: "Managed IT Support",
-    intro: "Your whole IT department for a flat monthly fee per person. Minimum 5 users.",
+    id: "design", pillar: 2, tab: "Design", name: "Design & Branding",
+    line: "Logos, brand systems and product UI that look established.",
+    intro: "A brand and product that look the part, without agency-sized invoices.",
     tiers: [
       {
-        name: "Essentials", price: 79, unit: "user", market: [100, 125],
-        blurb: "Reliable help in business hours.",
-        features: ["Help desk, Mon–Fri 9–6", "Patch & update management", "Microsoft 365 / Google admin", "Antivirus on every device", "Asset inventory", "Min. 5 users"]
-      },
-      {
-        name: "Business", price: 119, unit: "user", market: [150, 200], popular: true,
-        blurb: "Always-on IT for growing teams.",
-        features: ["Everything in Essentials", "24/7 monitoring & alerts", "15-min critical response", "Managed EDR + email security", "Daily cloud backups", "On/offboarding handled"]
-      },
-      {
-        name: "Secure+", price: 179, unit: "user", market: [220, 350],
-        blurb: "For regulated and high-risk teams.",
-        features: ["Everything in Business", "24/7 SOC threat detection", "Compliance help: ISO 27001, SOC 2, GDPR", "Security awareness training", "Quarterly vCIO strategy", "Disaster-recovery testing"]
-      }
-    ]
-  },
-  {
-    id: "security",
-    tab: "Cybersecurity",
-    name: "Cybersecurity",
-    intro: "Find the holes before someone else does. Plain-English reports, free retests.",
-    tiers: [
-      {
-        name: "Scan", price: 790, unit: "once", marketNote: "Scan tools alone: up to $5k/yr",
-        blurb: "Find the obvious holes first.",
-        features: ["External vulnerability scan", "Website & email security check", "Cloud config review (1 account)", "Plain-English risk report", "Prioritized fix list", "Delivered in 5 days"]
-      },
-      {
-        name: "Pen Test", price: 2490, unit: "once", market: [3000, 6000], popular: true,
-        blurb: "Real attacker tactics, safely.",
-        features: ["External network pen test", "1 web app (OWASP Top 10)", "Manual + automated testing", "Executive & technical report", "Free retest after fixes", "1–2 weeks"]
-      },
-      {
-        name: "Full Audit", price: 7900, unit: "once", market: [10000, 30000],
-        blurb: "Inside, outside and in the cloud.",
-        features: ["Internal + external pen test", "Up to 3 web apps / APIs", "Cloud & identity review", "Phishing simulation", "Remediation workshop", "Retest + attestation letter"]
-      }
-    ]
-  },
-  {
-    id: "cloud",
-    tab: "Cloud & DevOps",
-    name: "Cloud & DevOps",
-    intro: "AWS, Azure or Google Cloud: moved carefully, run cheaply, watched around the clock.",
-    tiers: [
-      {
-        name: "Lift & Shift", price: 2400, unit: "workload", market: [3000, 8000],
-        blurb: "Move one system, zero drama.",
-        features: ["1 server or app migrated", "AWS, Azure or Google Cloud", "Backups & monitoring day one", "Cut-over with rollback plan", "Right-sizing review", "~1–2 weeks"]
-      },
-      {
-        name: "Office to Cloud", price: 9900, unit: "once", market: [15000, 15000], marketNote: "~$15k typical for 5 servers", popular: true,
-        blurb: "Your whole office, in the cloud.",
-        features: ["Up to 5 servers / workloads", "Identity & single sign-on", "Network & security hardening", "File shares to SharePoint/Drive", "Staff training session", "~3–5 weeks"]
-      },
-      {
-        name: "Cloud Ops", price: 990, unit: "mo", market: [1500, 2235], marketNote: "15 hrs at $100–$149/hr = $1.5k–$2.2k",
-        blurb: "We run it. You grow.",
-        features: ["24/7 uptime & cost monitoring", "Up to 15 engineer hours/mo", "CI/CD pipelines & IaC", "Monthly cost-savings report", "Patch & backup management", "Cancel anytime (30 days)"]
-      }
-    ]
-  },
-  {
-    id: "ai",
-    tab: "AI & Automation",
-    name: "AI & Automation",
-    intro: "Put the repetitive work on autopilot, with guardrails and humans in the loop.",
-    tiers: [
-      {
-        name: "Automation Sprint", price: 1990, unit: "once", market: [3000, 15000],
-        blurb: "Kill the busywork.",
-        features: ["Up to 3 automated workflows", "Zapier, Make or n8n", "CRM, email & sheets connected", "Error alerts & logging", "Team handover video", "~2 weeks"]
-      },
-      {
-        name: "AI Assistant", price: 2490, unit: "once", monthly: 49, marketNote: "SaaS bots $19–$400/mo + DIY setup", popular: true,
-        blurb: "A 24/7 assistant that knows your business.",
-        features: ["Trained on your site, docs & FAQs", "Website + WhatsApp chat", "Lead capture & human handoff", "Multilingual answers", "Monthly accuracy tuning", "+ $49/mo hosting & usage"]
-      },
-      {
-        name: "Custom AI Agent", price: 12900, unit: "once", market: [20000, 60000],
-        blurb: "AI that actually does the work.",
-        features: ["Agent for one core process", "Connects to your tools & data", "Guardrails + human approval", "Usage & cost dashboard", "Private, secure deployment", "~6–8 weeks"]
-      }
-    ]
-  },
-  {
-    id: "design",
-    tab: "Design",
-    name: "Design & Branding",
-    intro: "Brands and interfaces that look expensive, without the expensive bit.",
-    tiers: [
-      {
-        name: "Logo Starter", price: 390, unit: "once", market: [500, 3000],
+        name: "Logo Starter", price: 799, unit: "once", market: [1000, 5000],
         blurb: "A mark you'll be proud of.",
-        features: ["3 logo concepts", "2 revision rounds", "Color palette & fonts", "All file formats", "Social media kit", "~1 week"]
+        features: ["3 logo concepts", "2 revision rounds", "Colours & fonts", "English + Arabic lockup", "All file formats", "~1 week"]
       },
       {
-        name: "Brand Identity", price: 2900, unit: "once", market: [5000, 20000], popular: true,
+        name: "Brand Identity", price: 5999, unit: "once", market: [10000, 20000], popular: true,
         blurb: "A brand that looks the price.",
-        features: ["Logo system + variations", "Full color & type system", "Brand guidelines (PDF)", "Stationery & templates", "Social & ad templates", "~3–4 weeks"]
+        features: ["Logo system + variations", "Full colour & type system", "Brand guidelines (PDF)", "Stationery & templates", "Social & ad templates", "~3 weeks"]
       },
       {
-        name: "Product UI/UX", price: 3900, unit: "once", market: [5000, 15000],
+        name: "Product UI/UX", price: 9999, unit: "once", market: [18000, 55000], marketNote: "Global agency rates: AED 18k–55k",
         blurb: "Screens people love to use.",
-        features: ["Up to 10 app/web screens", "User flows & wireframes", "Clickable Figma prototype", "Reusable design system", "Developer-ready handoff", "~3–4 weeks"]
+        features: ["Up to 12 app/web screens", "User flows & wireframes", "Clickable Figma prototype", "Reusable design system", "Developer-ready handoff", "~3–4 weeks"]
       }
     ]
   },
   {
-    id: "seo",
-    tab: "SEO & Growth",
-    name: "SEO & Growth",
-    intro: "Rank on Google and show up in AI answers. Month-to-month, reported in plain numbers.",
+    id: "seo", pillar: 2, tab: "SEO & Growth", name: "SEO & Growth",
+    line: "Rank on Google and show up in AI answers. Month to month.",
+    intro: "Rank on Google and get cited in AI answers. No long contracts, reported in plain numbers.",
     tiers: [
       {
-        name: "Local", price: 690, unit: "mo", market: [1000, 2500],
-        blurb: "Own your local search.",
-        features: ["Google Business Profile tuning", "Citations & reviews plan", "10 keywords tracked", "Monthly on-page fixes", "2 blog posts / month", "Monthly report"]
+        name: "Local", price: 1199, unit: "mo", market: [1500, 5000],
+        blurb: "Own your neighbourhood search.",
+        features: ["Google Business Profile tuning", "Reviews & citations plan", "10 keywords tracked", "Monthly on-page fixes", "2 articles / month", "Monthly report"]
       },
       {
-        name: "Growth", price: 1290, unit: "mo", market: [1500, 5000], popular: true,
+        name: "Growth", price: 3499, unit: "mo", market: [5000, 12000], popular: true,
         blurb: "Steady, compounding traffic.",
-        features: ["Everything in Local", "30 keywords tracked", "4 expert articles / month", "Technical SEO fixes", "Link-building outreach", "AI search (AEO) visibility"]
+        features: ["Everything in Local", "30 keywords tracked", "4 articles / month (EN or AR)", "Technical SEO fixes", "Link-building outreach", "AI search (AEO) visibility"]
       },
       {
-        name: "Authority", price: 2290, unit: "mo", market: [3209, 3209], marketNote: "Avg. agency retainer: $3,209/mo",
-        blurb: "Lead your whole category.",
-        features: ["Everything in Growth", "75 keywords tracked", "8 articles + 1 pillar page / mo", "Digital PR & premium links", "Conversion testing", "Dedicated strategist"]
+        name: "Authority", price: 7999, unit: "mo", market: [12000, 25000],
+        blurb: "Lead your category in the GCC.",
+        features: ["Everything in Growth", "75 keywords, EN + AR", "8 articles + 1 pillar page / mo", "Digital PR & premium links", "Conversion testing", "Dedicated strategist"]
       }
     ]
   },
   {
-    id: "care",
-    tab: "Care & Hosting",
-    name: "Care & Hosting",
-    intro: "Hosting, updates, backups and fixes, so your site never becomes a problem.",
+    id: "managed", pillar: 3, tab: "Managed IT", name: "Managed IT",
+    line: "Help desk, laptops, email and backups for one flat monthly fee.",
+    intro: "Your whole IT department for one flat monthly fee. No per-device surprises.",
     tiers: [
       {
-        name: "Care", price: 39, unit: "mo", market: [50, 500],
+        name: "Startup Desk", price: 399, unit: "mo", market: [499, 1499], marketNote: "Typical: AED 499/mo for 5 devices",
+        blurb: "Up to 5 people.",
+        features: ["Remote help desk, Sun–Thu", "Microsoft 365 / Google admin", "Laptop setup & patching", "Antivirus on every device", "Onboarding & offboarding", "Up to 5 users"]
+      },
+      {
+        name: "Team", price: 1199, unit: "mo", market: [1499, 3000], popular: true,
+        blurb: "Up to 15 people.",
+        features: ["Everything in Startup Desk", "24/7 monitoring & alerts", "Daily cloud backups", "Email security & MFA", "1 on-site visit / month", "Up to 15 users"]
+      },
+      {
+        name: "Secure", price: 2399, unit: "mo", market: [3000, 3000], marketNote: "Typical managed IT: from AED 3,000/mo",
+        blurb: "Up to 25 people, locked down.",
+        features: ["Everything in Team", "Managed EDR on all devices", "Threat detection & response", "Security awareness training", "Quarterly IT roadmap", "Up to 25 users"]
+      }
+    ]
+  },
+  {
+    id: "care", pillar: 3, tab: "Care & Hosting", name: "Care & Hosting",
+    line: "Hosting, updates, backups and fixes, so your site never breaks.",
+    intro: "Hosting, updates, backups and small fixes, so your site never becomes a problem.",
+    tiers: [
+      {
+        name: "Care", price: 199, unit: "mo", market: [350, 1500],
         blurb: "Keep the lights on.",
         features: ["Fast managed hosting", "SSL + daily backups", "Core & plugin updates", "Uptime monitoring", "Email support"]
       },
       {
-        name: "Care Plus", price: 99, unit: "mo", market: [50, 500], popular: true,
+        name: "Care Plus", price: 399, unit: "mo", market: [500, 1500], popular: true,
         blurb: "Your site, always improving.",
-        features: ["Everything in Care", "2 hrs of edits / month", "Security scans & firewall", "Speed optimization", "Priority support"]
+        features: ["Everything in Care", "3 hrs of edits / month", "Security scans & firewall", "Speed optimisation", "WhatsApp support"]
       },
       {
-        name: "Care Pro", price: 249, unit: "mo", market: [50, 500],
-        blurb: "Like having an in-house dev.",
-        features: ["Everything in Care Plus", "6 hrs of edits / month", "Monthly performance report", "Staging site", "Same-day turnaround"]
+        name: "Care Pro", price: 999, unit: "mo", market: [1500, 4000],
+        blurb: "Like an in-house developer.",
+        features: ["Everything in Care Plus", "8 hrs of edits / month", "UAE-region hosting", "Staging site", "Monthly performance report"]
+      }
+    ]
+  },
+  {
+    id: "security", pillar: 4, tab: "Cybersecurity", name: "Cybersecurity",
+    line: "Health checks, pen tests and VAPT with plain-English reports.",
+    intro: "Find the holes before someone else does. Plain-English reports and free retests.",
+    tiers: [
+      {
+        name: "Health Check", price: 1499, unit: "once", marketNote: "Full UAE VAPT starts ~AED 9,000",
+        blurb: "Find the obvious holes first.",
+        features: ["External vulnerability scan", "Website & email (SPF/DMARC) check", "Microsoft 365 / Google review", "Plain-English risk report", "Prioritised fix list", "Delivered in 5 days"]
+      },
+      {
+        name: "Web App Pen Test", price: 7999, unit: "once", market: [10000, 30000], popular: true,
+        blurb: "Real attacker tactics, safely.",
+        features: ["1 web app or API", "OWASP Top 10 coverage", "Manual + automated testing", "Executive & technical report", "Free retest after fixes", "1–2 weeks"]
+      },
+      {
+        name: "Full VAPT", price: 19999, unit: "once", market: [35000, 75000], marketNote: "External perimeter alone: AED 35k–75k",
+        blurb: "Inside, outside and in the cloud.",
+        features: ["Internal + external testing", "Up to 2 web apps / APIs", "Cloud & identity review", "Phishing simulation", "Remediation workshop", "Retest + attestation letter"]
+      }
+    ]
+  },
+  {
+    id: "cloud", pillar: 5, tab: "Cloud", name: "Cloud & Workspace",
+    line: "Microsoft 365, Google Workspace, AWS and Azure set up right.",
+    intro: "Email, files and servers set up properly from the start, in UAE cloud regions where it matters.",
+    tiers: [
+      {
+        name: "Workspace Setup", price: 999, unit: "once", marketNote: "Licences extra: ~AED 23–85/user/mo",
+        blurb: "Company email & files, done right.",
+        features: ["Microsoft 365 or Google Workspace", "Up to 10 users", "Domain email + MFA", "Shared drives & permissions", "Mailbox migration", "Live in 2–3 days"]
+      },
+      {
+        name: "Cloud Move", price: 7999, unit: "once", market: [11000, 29000], marketNote: "Global guides: ~AED 11k–29k per workload", popular: true,
+        blurb: "Move servers off the cupboard.",
+        features: ["Up to 3 servers or apps", "AWS or Azure UAE regions", "Backups & monitoring day one", "Cut-over with rollback plan", "Right-sizing review", "~2–3 weeks"]
+      },
+      {
+        name: "Cloud Ops", price: 1999, unit: "mo", market: [3670, 5470], marketNote: "10 hrs at AED 370–550/hr elsewhere",
+        blurb: "We run it. You grow.",
+        features: ["24/7 uptime & cost monitoring", "Up to 10 engineer hours / mo", "CI/CD pipelines", "Monthly cost-savings report", "Patch & backup management", "Cancel anytime (30 days)"]
+      }
+    ]
+  },
+  {
+    id: "ai", pillar: 5, tab: "AI & Automation", name: "AI & Automation",
+    line: "WhatsApp assistants and automations that remove the busywork.",
+    intro: "Put repetitive work on autopilot, in Arabic and English, with humans in the loop.",
+    tiers: [
+      {
+        name: "Automation Sprint", price: 2999, unit: "once", marketNote: "Agencies: AED 11k+ for similar scope",
+        blurb: "Kill the copy-paste.",
+        features: ["Up to 3 automated workflows", "Zapier, Make or n8n", "CRM, email & sheets connected", "Error alerts & logging", "Team handover video", "~2 weeks"]
+      },
+      {
+        name: "WhatsApp AI Assistant", price: 3999, unit: "once", monthly: 199, market: [6000, 15000], popular: true,
+        blurb: "Answers customers 24/7.",
+        features: ["Trained on your FAQs & docs", "WhatsApp + website chat", "Arabic & English", "Lead capture & human handoff", "Monthly accuracy tuning", "+ AED 199/mo hosting"]
+      },
+      {
+        name: "Custom AI Agent", price: 24999, unit: "once", market: [35000, 180000],
+        blurb: "AI that actually does the work.",
+        features: ["Agent for one core process", "Connects to your tools & data", "Guardrails + human approval", "Usage & cost dashboard", "Private, secure deployment", "~6–8 weeks"]
       }
     ]
   }
 ];
 
-/* Rows for the "where we sit" benchmark chart: [categoryId, tierName, label] */
+/* Startup bundle */
+window.TRETA_KIT = {
+  name: "Launch Kit",
+  price: 3999,
+  items: [
+    ["design", "Logo Starter"],
+    ["web", "Startup Site"],
+    ["cloud", "Workspace Setup"],
+    ["care", "Care", 3]
+  ]
+};
+
+/* Rows for the benchmark chart: [categoryId, tierName, label] */
 window.TRETA_BENCH = [
-  ["web", "Business", "Business website"],
-  ["web", "Commerce", "Online store"],
+  ["web", "Startup Site", "Startup website"],
+  ["web", "Online Store", "Online store"],
   ["apps", "MVP", "Mobile app MVP"],
-  ["managed", "Business", "Managed IT · per user/mo"],
-  ["security", "Pen Test", "External pen test"],
   ["design", "Brand Identity", "Brand identity"],
-  ["ai", "Custom AI Agent", "Custom AI agent"],
-  ["seo", "Growth", "SEO retainer · per month"]
+  ["managed", "Team", "Managed IT · 15 users / mo"],
+  ["security", "Web App Pen Test", "Web app pen test"],
+  ["ai", "WhatsApp AI Assistant", "WhatsApp AI assistant"],
+  ["seo", "Growth", "SEO retainer / mo"]
 ];
 
-window.TRETA_HOURLY = { price: 65, market: [100, 149] };
+window.TRETA_HOURLY = { price: 199 };

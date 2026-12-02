@@ -5,571 +5,516 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const DATA = window.TRETA_PRICING || [];
+
+  const PILLARS = window.TRETA_PILLARS || [];
+  const CATS = window.TRETA_PRICING || [];
+  const KIT = window.TRETA_KIT;
   const BENCH = window.TRETA_BENCH || [];
-  const ANNUAL_OFF = 0.15;
+  const EMAIL = "sandeep@tretaworld.com";
+  const YEARLY_OFF = 0.15;
+  const SPLIT_FROM = 3000;
 
-  const fmt = (n) => "$" + Math.round(n).toLocaleString("en-US");
-  const kfmt = (n) => (n >= 1000 ? "$" + +(n / 1000).toFixed(n % 1000 && n < 10000 ? 1 : 0) + "k" : "$" + n);
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const recurring = (u) => u === "mo" || u === "user";
-  const unitLabel = { once: "one-time", mo: "/ month", user: "/ user / month", workload: "per workload" };
-  const unitShort = { once: "", mo: "/mo", user: "/user/mo", workload: "" };
-  const catIcons = {
-    web: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/></svg>',
-    apps: '<svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg>',
-    managed: '<svg viewBox="0 0 24 24"><path d="M4 13v-1a8 8 0 0116 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/></svg>',
-    security: '<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 9.5C8 19.3 5 15.5 5 11V6l7-3z"/></svg>',
-    cloud: '<svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 01-.6-8.96A6 6 0 0118 8.5a4.75 4.75 0 01-.5 9.5H7z"/></svg>',
-    ai: '<svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg>',
-    design: '<svg viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>',
-    seo: '<svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>',
-    care: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg>'
+  /* ---------- helpers ---------- */
+  const num = (n) => Math.round(n).toLocaleString("en-US");
+  const fmt = (n) => "AED " + num(n);
+  const k = (n) => {
+    if (n < 1000) return String(n);
+    const v = n / 1000;
+    return (v >= 100 || Number.isInteger(v) ? Math.round(v) : v.toFixed(1).replace(/\.0$/, "")) + "k";
   };
-  const check = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>';
-  const arrow = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
-  const down = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg>';
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const pillar = (n) => PILLARS.find((p) => p.n === n) || { color: "#cf2a1e", ink: "#a8221a", name: "" };
+  const cat = (id) => CATS.find((c) => c.id === id);
+  const tier = (id, name) => { const c = cat(id); return c ? c.tiers.find((t) => t.name === name) : null; };
+  const per = (t) => (t.unit === "mo" ? "/mo" : "");
+  const under = (t) => (t.market && t.price < t.market[0] ? Math.round((1 - t.price / t.market[0]) * 100) : 0);
+  const marketText = (t) => {
+    if (t.marketNote) return t.marketNote;
+    if (!t.market) return "";
+    const [lo, hi] = t.market;
+    return lo === hi ? `Typical UAE: from ${fmt(lo)}${per(t)}` : `Typical UAE: ${fmt(lo)}–${num(hi)}${per(t)}`;
+  };
+  const budgetFor = (price, unit) => {
+    if (unit === "mo") return "Monthly plan";
+    if (price < 5000) return "Under AED 5,000";
+    if (price < 20000) return "AED 5,000 – 20,000";
+    if (price < 60000) return "AED 20,000 – 60,000";
+    return "AED 60,000+";
+  };
+  const set = (sel, html) => { const el = $(sel); if (el) el.innerHTML = html; };
 
-  /* ---------- toast ---------- */
-  const toastEl = $("#toast");
-  let toastT;
-  function toast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add("show");
-    clearTimeout(toastT);
-    toastT = setTimeout(() => toastEl.classList.remove("show"), 3200);
-  }
-
-  /* ---------- tween numbers ---------- */
-  function tween(el, to, { dur = 700, format = fmt } = {}) {
-    const from = +el.dataset.val || 0;
-    el.dataset.val = to;
-    if (reduce || from === to) { el.textContent = format(to); return; }
-    const t0 = performance.now();
+  function tweenText(el, to, show) {
+    if (!el) return;
+    const from = el._v || 0;
+    el._v = to;
+    cancelAnimationFrame(el._raf);
+    clearTimeout(el._t);
+    if (reduce || from === to) { el.textContent = show(to); return; }
+    const t0 = performance.now(), d = 450;
     const step = (now) => {
-      const p = clamp((now - t0) / dur, 0, 1);
-      const e = 1 - Math.pow(1 - p, 3);
-      el.textContent = format(from + (to - from) * e);
-      if (p < 1) requestAnimationFrame(step);
+      const p = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = show(from + (to - from) * e);
+      if (p < 1) el._raf = requestAnimationFrame(step);
     };
-    requestAnimationFrame(step);
+    el._raf = requestAnimationFrame(step);
+    el._t = setTimeout(() => { el.textContent = show(el._v); }, d + 80); // settle even if rAF is paused
   }
 
-  /* ---------- year ---------- */
-  const y = $("#year");
-  if (y) y.textContent = new Date().getFullYear();
+  let toastT = 0;
+  function toast(msg) {
+    const el = $("#toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastT);
+    toastT = setTimeout(() => el.classList.remove("show"), 3800);
+  }
 
-  /* ---------- nav ---------- */
-  const nav = $("#nav");
-  const burger = $(".burger");
-  const bar = $(".progress span");
-  burger.addEventListener("click", () => {
-    const open = nav.classList.toggle("open");
-    burger.setAttribute("aria-expanded", open);
-    burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-  });
-  $$(".mobile-menu a").forEach((a) =>
-    a.addEventListener("click", () => {
-      nav.classList.remove("open");
-      burger.setAttribute("aria-expanded", "false");
-    })
-  );
+  /* ---------- contact form helpers ---------- */
+  const form = $("#contact-form");
+  const F = (n) => (form ? form.elements.namedItem(n) : null);
 
-  const navLinks = $$(".nav-links a");
-  const sectionIO = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id));
-      });
-    },
-    { rootMargin: "-45% 0px -50% 0px" }
-  );
-  ["services", "pricing", "benchmark", "builder", "process", "faq", "contact"].forEach((id) => {
-    const s = document.getElementById(id);
-    if (s) sectionIO.observe(s);
-  });
-
-  /* ---------- hero cursor light ---------- */
-  const hero = $(".hero");
-  if (hero && !reduce) {
-    hero.addEventListener("pointermove", (e) => {
-      const r = hero.getBoundingClientRect();
-      hero.style.setProperty("--cx", e.clientX - r.left + "px");
-      hero.style.setProperty("--cy", e.clientY - r.top + "px");
+  function prefill({ message, needs = [], budget }) {
+    if (!form) return;
+    if (message && F("message")) F("message").value = message;
+    const sel = F("budget");
+    if (budget && sel) {
+      const opt = Array.from(sel.options).find((o) => o.text === budget);
+      if (opt) sel.value = opt.value;
+    }
+    needs.forEach((id) => {
+      const cb = form.querySelector(`input[name="need"][value="${id}"]`);
+      if (cb) cb.checked = true;
     });
   }
 
-  /* ---------- statement word reveal ---------- */
-  const st = $("#statement");
-  let words = [];
-  if (st) {
-    const hl = new Set(["doesn't."]);
-    st.innerHTML = st.textContent
-      .trim()
-      .split(/\s+/)
-      .map((w) => `<span class="sw${hl.has(w) ? " hl" : ""}">${w}</span>`)
-      .join(" ");
-    words = $$(".sw", st);
-    if (reduce) words.forEach((w) => (w.style.opacity = 1));
-  }
+  /* ---------- static renders ---------- */
+  set("#pillars", PILLARS.map((p) => `<li><span class="dot" style="--c:${p.color}"></span>${esc(p.name)}</li>`).join(""));
 
-  /* ---------- process line ---------- */
-  const stepsEl = $("#steps");
-  const stepItems = stepsEl ? $$(".step", stepsEl) : [];
+  set("#service-rows", CATS.map((c, i) => {
+    const p = pillar(c.pillar);
+    const low = c.tiers.reduce((a, t) => (t.price < a.price ? t : a));
+    return `<a class="row reveal" href="#pricing" data-tab="${c.id}" style="--c:${p.color};--ct:${p.ink};--d:${i % 3}">
+      <span class="num">${String(i + 1).padStart(2, "0")}</span>
+      <span class="ttl">${esc(c.name)}</span>
+      <span class="desc">${esc(c.line)}</span>
+      <span class="tag"><span class="dot"></span>${esc(p.name)}</span>
+      <span class="from">From <b>${fmt(low.price)}${per(low)}</b></span>
+      <span class="arr" aria-hidden="true">→</span>
+    </a>`;
+  }).join(""));
 
-  /* ---------- scroll handler ---------- */
-  let ticking = false;
-  function onScroll() {
-    const sy = window.scrollY;
-    const vh = window.innerHeight;
-    nav.classList.toggle("scrolled", sy > 24);
-    const max = document.documentElement.scrollHeight - vh;
-    bar.style.transform = `scaleX(${max > 0 ? sy / max : 0})`;
+  set("#footer-services", CATS.map((c) => `<a class="flink" href="#pricing" data-tab="${c.id}">${esc(c.name)}</a>`).join(""));
 
-    if (words.length && !reduce) {
-      const r = st.getBoundingClientRect();
-      const p = clamp((vh * 0.85 - r.top) / (r.height + vh * 0.35), 0, 1);
-      const lit = p * (words.length + 2);
-      words.forEach((w, i) => (w.style.opacity = (0.16 + 0.84 * clamp(lit - i, 0, 1)).toFixed(3)));
-    }
+  set("#need-checks", CATS.map((c) =>
+    `<label class="chk"><input type="checkbox" name="need" value="${c.id}"><span><i class="dot" style="--c:${pillar(c.pillar).color}"></i>${esc(c.tab)}</span></label>`
+  ).join(""));
 
-    if (stepsEl) {
-      const r = stepsEl.getBoundingClientRect();
-      const p = clamp((vh * 0.8 - r.top) / (vh * 0.5), 0, 1);
-      stepsEl.style.setProperty("--prog", p);
-      stepItems.forEach((s, i) => s.classList.toggle("lit", p * 3 + 0.05 >= i));
-    }
-    ticking = false;
-  }
-  window.addEventListener("scroll", () => {
-    if (!ticking) { requestAnimationFrame(onScroll); ticking = true; }
-  }, { passive: true });
-  window.addEventListener("resize", onScroll);
-
-  /* ---------- reveal ---------- */
-  const revealIO = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        en.target.classList.add("in");
-        revealIO.unobserve(en.target);
-      });
-    },
-    { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
-  );
-  $$(".reveal").forEach((el) => revealIO.observe(el));
-
-  /* ---------- counters ---------- */
-  const countIO = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        $$("[data-count]", en.target).forEach((el) => {
-          tween(el, +el.dataset.count, { dur: 1600, format: (v) => Math.round(v) });
-        });
-        countIO.unobserve(en.target);
-      });
-    },
-    { threshold: 0.4 }
-  );
-  $$(".stat").forEach((s) => countIO.observe(s));
-
-  /* ---------- spotlight ---------- */
-  $$(".spot").forEach((card) => {
-    card.addEventListener("pointermove", (e) => {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty("--mx", e.clientX - r.left + "px");
-      card.style.setProperty("--my", e.clientY - r.top + "px");
-    });
-  });
-
-  /* ---------- uptime bars ---------- */
-  const bars = $("#uptime-bars");
-  if (bars) {
-    bars.innerHTML = Array.from({ length: 30 }, (_, i) => {
-      const h = i === 17 ? 62 : 86 + Math.round(Math.sin(i * 1.7) * 7 + 7);
-      return `<i class="${i === 17 ? "warn" : ""}" style="height:${h}%;transition-delay:${i * 22}ms"></i>`;
+  /* ---------- launch kit ---------- */
+  if (KIT) {
+    let separate = 0;
+    const rows = KIT.items.map(([cid, tname, months]) => {
+      const c = cat(cid), t = tier(cid, tname);
+      if (!c || !t) return "";
+      const qty = months || 1;
+      const cost = t.price * qty;
+      separate += cost;
+      const meta = t.unit === "mo" ? `${c.name} · ${qty} months` : c.name;
+      return `<li><span class="dot" style="--c:${pillar(c.pillar).color}"></span><span class="k-name">${esc(tname)}<small>${esc(meta)}</small></span><span class="k-price">${fmt(cost)}</span></li>`;
     }).join("");
+    set("#kit-list", rows);
+    set("#kit-was", fmt(separate));
+    set("#kit-save", fmt(separate - KIT.price));
+
+    const cta = $("#kit-cta");
+    if (cta) cta.addEventListener("click", () => {
+      prefill({
+        message: `I'd like the ${KIT.name} (${fmt(KIT.price)}): ${KIT.items.map((i) => i[1]).join(", ")}.`,
+        needs: KIT.items.map((i) => i[0]),
+        budget: budgetFor(KIT.price, "once")
+      });
+    });
   }
 
-  /* =========================================================
-     PRICING
-     ========================================================= */
+  /* ---------- pricing ---------- */
   const tabsEl = $("#price-tabs");
   const tiersEl = $("#tiers");
   const introEl = $("#price-intro");
-  const billingEl = $("#billing");
-  const sw = $(".switch", billingEl);
-  let current = 0;
-  let annual = false;
-
-  tabsEl.innerHTML =
-    DATA.map(
-      (c, i) =>
-        `<button class="tab" role="tab" id="tab-${c.id}" aria-controls="tiers" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-i="${i}">${c.tab}</button>`
-    ).join("") + '<span class="tab-ink" aria-hidden="true"></span>';
-  const tabBtns = $$(".tab", tabsEl);
-  const ink = $(".tab-ink", tabsEl);
+  const billing = $("#billing");
+  const sw = billing ? $(".switch", billing) : null;
+  let current = CATS.length ? CATS[0].id : null;
+  let yearly = false;
 
   function moveInk() {
-    const b = tabBtns[current];
-    ink.style.left = b.offsetLeft + "px";
+    if (!tabsEl) return;
+    const ink = $(".tab-ink", tabsEl);
+    const b = $(`.tab[data-id="${current}"]`, tabsEl);
+    if (!ink || !b) return;
     ink.style.width = b.offsetWidth + "px";
-  }
-
-  function priceFor(t) {
-    return recurring(t.unit) && annual ? Math.round(t.price * (1 - ANNUAL_OFF)) : t.price;
-  }
-
-  function marketHTML(t) {
-    if (t.marketNote) return `<span>Typical: ${t.marketNote}</span>`;
-    if (!t.market) return "";
-    const [lo, hi] = t.market;
-    const range = lo === hi ? `~${kfmt(lo)}` : `${kfmt(lo)}–${kfmt(hi)}`;
-    return `<span>Typical market: <s>${range}${unitShort[t.unit] || ""}</s></span>`;
-  }
-
-  function saveHTML(t) {
-    if (!t.market) return "";
-    const p = priceFor(t);
-    if (p >= t.market[0]) return "";
-    const pct = Math.round((1 - p / t.market[0]) * 100);
-    return `<span class="save-tag">${down}${pct}% under</span>`;
+    ink.style.transform = `translateX(${b.offsetLeft}px)`;
   }
 
   function renderTiers() {
-    const c = DATA[current];
-    introEl.textContent = c.intro;
-    tiersEl.setAttribute("aria-labelledby", "tab-" + c.id);
-    billingEl.hidden = !c.tiers.some((t) => recurring(t.unit));
-    tiersEl.innerHTML = c.tiers
-      .map((t, i) => {
-        const p = priceFor(t);
-        let per = unitLabel[t.unit];
-        if (recurring(t.unit) && annual) per += ", billed yearly";
-        return `
-        <article class="tier${t.popular ? " popular" : ""}" style="--k:${i}">
-          <div class="tier-top">
-            <h3 class="tier-name">${t.name}</h3>
-            ${t.popular ? '<span class="badge">Most popular</span>' : ""}
-          </div>
-          <p class="tier-blurb">${t.blurb}</p>
-          <div class="tier-price"><span class="amt"><sup>$</sup>${p.toLocaleString("en-US")}</span><span class="per">${per}</span></div>
-          ${t.monthly ? `<p class="tier-addon">+ $${t.monthly}/mo hosting &amp; usage</p>` : ""}
-          <div class="tier-market">${marketHTML(t)}${saveHTML(t)}</div>
-          <ul>${t.features.map((f) => `<li>${check}<span>${f}</span></li>`).join("")}</ul>
-          <a href="#contact" class="btn ${t.popular ? "btn-primary" : "btn-ghost"} btn-block" data-enquire="${c.id}|${i}">Get ${t.name} ${arrow}</a>
-        </article>`;
-      })
-      .join("");
+    const c = cat(current);
+    if (!c || !tiersEl) return;
+    const p = pillar(c.pillar);
+    tiersEl.innerHTML = c.tiers.map((t, i) => {
+      const mo = t.unit === "mo";
+      const price = mo && yearly ? t.price * (1 - YEARLY_OFF) : t.price;
+      const unitLabel = mo ? (yearly ? "per month, billed yearly" : "per month") : "one-time";
+      const alt = [];
+      if (mo && yearly) alt.push(`${fmt(price * 12)} a year, you save ${fmt(t.price * 12 * YEARLY_OFF)}`);
+      else if (mo) alt.push("Month to month. Cancel anytime.");
+      if (!mo && t.price >= SPLIT_FROM) alt.push(`or 3 × ${fmt(Math.ceil(t.price / 3))}, 0% interest`);
+      if (t.monthly) alt.push(`+ ${fmt(t.monthly)}/mo hosting`);
+      const u = under(t);
+      const mk = marketText(t);
+      const market = mk || u
+        ? `<div class="t-market">${u ? `<span class="under"><span class="dot" style="--c:currentColor"></span>${u}% under</span>` : ""}<span>${esc(mk)}</span></div>`
+        : "";
+      return `<article class="tier${t.popular ? " pop" : ""}" style="--c:${p.color};--i:${i}">
+        <div class="t-top"><h3 class="t-name">${esc(t.name)}</h3>${t.popular ? '<span class="t-badge">Most picked</span>' : ""}</div>
+        <p class="t-blurb">${esc(t.blurb)}</p>
+        <div class="t-price"><span class="cur">AED</span><b>${num(price)}</b><span class="per">${unitLabel}</span></div>
+        <p class="t-alt">${alt.join(" · ")}</p>
+        ${market}
+        <ul class="t-feats">${t.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
+        <a href="#contact" class="btn ${t.popular ? "btn-light" : "btn-out"} btn-block" data-enquire="${c.id}|${esc(t.name)}">Choose ${esc(t.name)} <span class="arr" aria-hidden="true">→</span></a>
+      </article>`;
+    }).join("");
   }
 
-  function selectTab(i, focus) {
-    current = i;
-    tabBtns.forEach((b, j) => {
-      b.setAttribute("aria-selected", j === i);
-      b.tabIndex = j === i ? 0 : -1;
-    });
-    if (focus) tabBtns[i].focus();
+  function selectTab(id) {
+    const c = cat(id);
+    if (!c) return;
+    current = id;
+    if (tabsEl) {
+      $$(".tab", tabsEl).forEach((b) => {
+        const on = b.dataset.id === id;
+        b.setAttribute("aria-selected", String(on));
+        b.tabIndex = on ? 0 : -1;
+        if (on) {
+          const l = b.offsetLeft, r = l + b.offsetWidth;
+          if (l < tabsEl.scrollLeft || r > tabsEl.scrollLeft + tabsEl.clientWidth) {
+            tabsEl.scrollTo({ left: Math.max(0, l - 24), behavior: reduce ? "auto" : "smooth" });
+          }
+        }
+      });
+    }
+    if (tiersEl) tiersEl.setAttribute("aria-labelledby", "tab-" + id);
+    if (introEl) introEl.textContent = c.intro;
+    if (billing) billing.hidden = !c.tiers.some((t) => t.unit === "mo");
+    renderTiers();
     moveInk();
-    const b = tabBtns[i];
-    tabsEl.scrollTo({ left: b.offsetLeft - tabsEl.clientWidth / 2 + b.offsetWidth / 2, behavior: reduce ? "auto" : "smooth" });
-    renderTiers();
   }
 
-  tabsEl.addEventListener("click", (e) => {
-    const b = e.target.closest(".tab");
-    if (b) selectTab(+b.dataset.i);
-  });
-  tabsEl.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowRight") { e.preventDefault(); selectTab((current + 1) % DATA.length, true); }
-    if (e.key === "ArrowLeft") { e.preventDefault(); selectTab((current - 1 + DATA.length) % DATA.length, true); }
-  });
-  sw.addEventListener("click", () => {
-    annual = !annual;
-    sw.setAttribute("aria-checked", annual);
+  if (tabsEl) {
+    tabsEl.innerHTML = CATS.map((c) =>
+      `<button class="tab" role="tab" id="tab-${c.id}" aria-controls="tiers" aria-selected="false" tabindex="-1" data-id="${c.id}"><span class="dot" style="--c:${pillar(c.pillar).color}"></span>${esc(c.tab)}</button>`
+    ).join("") + '<span class="tab-ink" aria-hidden="true"></span>';
+
+    tabsEl.addEventListener("click", (e) => {
+      const b = e.target.closest(".tab");
+      if (b) selectTab(b.dataset.id);
+    });
+    tabsEl.addEventListener("keydown", (e) => {
+      const tabs = $$(".tab", tabsEl);
+      const i = tabs.findIndex((t) => t.dataset.id === current);
+      let j = null;
+      if (e.key === "ArrowRight") j = (i + 1) % tabs.length;
+      else if (e.key === "ArrowLeft") j = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === "Home") j = 0;
+      else if (e.key === "End") j = tabs.length - 1;
+      if (j === null) return;
+      e.preventDefault();
+      selectTab(tabs[j].dataset.id);
+      tabs[j].focus();
+    });
+  }
+
+  if (sw) sw.addEventListener("click", () => {
+    yearly = !yearly;
+    sw.setAttribute("aria-checked", String(yearly));
     renderTiers();
   });
 
-  // service cards + footer links jump to a pricing tab
-  $$("[data-cat]").forEach((a) =>
-    a.addEventListener("click", () => {
-      const i = DATA.findIndex((c) => c.id === a.dataset.cat);
-      if (i > -1) selectTab(i);
-    })
-  );
-
-  renderTiers();
-  requestAnimationFrame(moveInk);
+  if (current) selectTab(current);
   window.addEventListener("resize", moveInk);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveInk);
 
-  /* =========================================================
-     BENCHMARK CHART
-     ========================================================= */
-  const benchEl = $("#bench");
-  const tip = $("#tip");
-  const findTier = (cid, name) => {
-    const c = DATA.find((d) => d.id === cid);
-    return c && c.tiers.find((t) => t.name === name);
-  };
-  const benchRows = BENCH.map(([cid, name, label]) => ({ t: findTier(cid, name), label })).filter((r) => r.t && r.t.market);
+  /* links that open a pricing tab, and "Choose" buttons */
+  document.addEventListener("click", (e) => {
+    const tabLink = e.target.closest("a[data-tab]");
+    if (tabLink) selectTab(tabLink.dataset.tab);
 
-  benchEl.innerHTML = benchRows
-    .map(({ t, label }, i) => {
+    const en = e.target.closest("[data-enquire]");
+    if (en) {
+      const [cid, tname] = en.dataset.enquire.split("|");
+      const c = cat(cid), t = tier(cid, tname);
+      if (c && t) prefill({
+        message: `I'm interested in ${c.name}: ${t.name} (from ${fmt(t.price)}${per(t)}).`,
+        needs: [cid],
+        budget: budgetFor(t.price, t.unit)
+      });
+    }
+  });
+
+  /* ---------- benchmark ---------- */
+  const bench = $("#bench");
+  const tip = $("#tip");
+  const benchRows = BENCH.map(([cid, tname, label]) => ({ c: cat(cid), t: tier(cid, tname), label }))
+    .filter((r) => r.c && r.t && r.t.market);
+
+  if (bench) {
+    bench.innerHTML = benchRows.map(({ c, t, label }, i) => {
       const [lo, hi] = t.market;
       const max = hi * 1.1;
-      const pc = (v) => ((v / max) * 100).toFixed(2) + "%";
-      return `
-      <div class="b-row" role="row" tabindex="0" data-i="${i}">
-        <div class="b-label" role="rowheader">${label}<small>${t.name} plan</small></div>
-        <div class="b-track" role="cell" aria-label="TretaWeb ${fmt(t.price)}; typical market ${fmt(lo)} to ${fmt(hi)}">
+      const pc = (v) => (v / max) * 100;
+      return `<div class="b-row" role="row" tabindex="0" style="--i:${i}" data-i="${i}">
+        <div class="b-label" role="rowheader"><span>${esc(label)}</span><small>${esc(c.name)}</small></div>
+        <div class="b-track" role="cell" aria-label="Typical UAE range ${fmt(lo)} to ${fmt(hi)}${per(t)}">
           <span class="b-axis"></span>
-          <span class="b-range" style="left:${pc(lo)};width:${(((hi - lo) / max) * 100).toFixed(2)}%;transition-delay:${i * 80}ms"></span>
-          <span class="b-dot" data-left="${pc(t.price)}" style="transition-delay:${i * 80 + 200}ms"></span>
-          <span class="b-val" data-left="${pc(t.price)}">${fmt(t.price)}</span>
-          <span class="b-ends" style="left:${pc(lo)};transform:translateX(-50%)">${kfmt(lo)}</span>
-          <span class="b-ends" style="left:${pc(hi)};transform:translateX(-50%)">${kfmt(hi)}</span>
+          <span class="b-range" style="left:${pc(lo).toFixed(2)}%;width:${(pc(hi) - pc(lo)).toFixed(2)}%"></span>
+          <span class="b-dot" style="left:${pc(t.price).toFixed(2)}%"></span>
         </div>
+        <div class="b-val" role="cell"><b>${fmt(t.price)}${per(t)}</b><span class="b-ends">vs AED ${k(lo)}–${k(hi)}</span></div>
       </div>`;
-    })
-    .join("");
-
-  // slide dots in once revealed
-  const benchIO = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        en.target.classList.add("in");
-        $$(".b-dot, .b-val", en.target).forEach((d) => (d.style.left = d.dataset.left));
-        benchIO.unobserve(en.target);
-      });
-    },
-    { threshold: 0.2 }
-  );
-  benchIO.observe(benchEl);
-
-  function tipHTML({ t, label }) {
-    const [lo, hi] = t.market;
-    const pct = Math.round((1 - t.price / lo) * 100);
-    return `<b>${label}</b>
-      <div class="tr"><span><i style="background:#E53935"></i>TretaWeb</span><span>${fmt(t.price)}</span></div>
-      <div class="tr"><span><i style="background:rgba(255,255,255,.35)"></i>Typical market</span><span>${fmt(lo)}–${fmt(hi)}</span></div>
-      <div class="tsave">${pct}% under the market low</div>`;
+    }).join("");
   }
+
   function placeTip(x, y) {
     const r = tip.getBoundingClientRect();
     let left = x + 16, top = y + 16;
     if (left + r.width > window.innerWidth - 12) left = x - r.width - 16;
     if (top + r.height > window.innerHeight - 12) top = y - r.height - 16;
-    tip.style.left = left + "px";
-    tip.style.top = top + "px";
+    tip.style.left = Math.max(12, left) + "px";
+    tip.style.top = Math.max(12, top) + "px";
   }
-  $$(".b-row", benchEl).forEach((row) => {
+  function showTip(row, x, y) {
     const d = benchRows[+row.dataset.i];
-    row.addEventListener("pointerenter", (e) => {
-      if (e.pointerType === "touch") return;
-      tip.innerHTML = tipHTML(d);
-      tip.classList.add("show");
-      placeTip(e.clientX, e.clientY);
+    if (!d || !tip) return;
+    const { t, label } = d;
+    tip.innerHTML = `<strong>${esc(label)}</strong>
+      <div class="tt-row"><span>TretaWeb</span><b>${fmt(t.price)}${per(t)}</b></div>
+      <div class="tt-row"><span>Typical UAE</span><b>${fmt(t.market[0])}–${num(t.market[1])}${per(t)}</b></div>
+      <div class="tt-row good"><span>Under the low end</span><b>${under(t)}%</b></div>`;
+    tip.classList.add("show");
+    placeTip(x, y);
+  }
+  const hideTip = () => tip && tip.classList.remove("show");
+
+  if (bench && tip) {
+    let active = null;
+    bench.addEventListener("pointermove", (e) => {
+      const row = e.target.closest(".b-row");
+      if (!row) { hideTip(); active = null; return; }
+      if (row !== active) { active = row; showTip(row, e.clientX, e.clientY); }
+      else placeTip(e.clientX, e.clientY);
     });
-    row.addEventListener("pointermove", (e) => placeTip(e.clientX, e.clientY));
-    row.addEventListener("pointerleave", () => tip.classList.remove("show"));
-    row.addEventListener("focus", () => {
-      tip.innerHTML = tipHTML(d);
-      tip.classList.add("show");
+    bench.addEventListener("pointerleave", () => { active = null; hideTip(); });
+    bench.addEventListener("focusin", (e) => {
+      const row = e.target.closest(".b-row");
+      if (!row) return;
       const r = row.getBoundingClientRect();
-      placeTip(r.left + r.width * 0.5, r.top + r.height * 0.6);
+      showTip(row, r.left + r.width * 0.45, r.bottom - 8);
     });
-    row.addEventListener("blur", () => tip.classList.remove("show"));
-  });
-  window.addEventListener("scroll", () => tip.classList.remove("show"), { passive: true });
-
-  /* =========================================================
-     QUOTE BUILDER
-     ========================================================= */
-  const listEl = $("#builder-list");
-  const sel = {};
-  const qty = {};
-  const qtyCfg = {
-    user: { min: 5, max: 100, def: 10, label: (n) => `${n} users` },
-    workload: { min: 1, max: 10, def: 1, label: (n) => `${n} workload${n > 1 ? "s" : ""}` }
-  };
-
-  listEl.innerHTML = DATA.map(
-    (c) => `
-    <div class="q-row" data-c="${c.id}">
-      <div class="q-name"><span class="ico">${catIcons[c.id] || ""}</span><span>${c.tab}<small>from ${fmt(Math.min(...c.tiers.map((t) => t.price)))}</small></span></div>
-      <div class="seg" role="group" aria-label="${c.tab} plan">
-        <button type="button" class="none" aria-pressed="true" data-t="-1">None</button>
-        ${c.tiers.map((t, i) => `<button type="button" aria-pressed="false" data-t="${i}">${t.name}</button>`).join("")}
-      </div>
-      <div class="seats">
-        <span class="seats-label">Quantity</span>
-        <input class="range" type="range" aria-label="${c.tab} quantity" />
-        <output></output>
-      </div>
-    </div>`
-  ).join("");
-
-  function syncRange(row, c) {
-    const t = c.tiers[sel[c.id]];
-    const seats = $(".seats", row);
-    const cfg = t && qtyCfg[t.unit];
-    seats.style.display = cfg ? "" : "none";
-    if (!cfg) return;
-    const input = $("input", seats);
-    input.min = cfg.min;
-    input.max = cfg.max;
-    if (!qty[c.id] || qty[c.id] < cfg.min || qty[c.id] > cfg.max) qty[c.id] = cfg.def;
-    input.value = qty[c.id];
-    $(".seats-label", seats).textContent = t.unit === "user" ? "Team size" : "Workloads";
-    $("output", seats).textContent = cfg.label(qty[c.id]);
-    input.style.setProperty("--p", ((qty[c.id] - cfg.min) / (cfg.max - cfg.min)) * 100 + "%");
+    bench.addEventListener("focusout", hideTip);
+    window.addEventListener("scroll", () => { if (tip.classList.contains("show") && !bench.contains(document.activeElement)) hideTip(); }, { passive: true });
   }
 
-  $$(".q-row", listEl).forEach((row) => {
-    const c = DATA.find((d) => d.id === row.dataset.c);
-    sel[c.id] = -1;
-    $(".seg", row).addEventListener("click", (e) => {
-      const b = e.target.closest("button");
-      if (!b) return;
-      sel[c.id] = +b.dataset.t;
-      $$("button", row).forEach((x) => x.setAttribute("aria-pressed", x === b));
-      row.classList.toggle("on", sel[c.id] > -1);
-      syncRange(row, c);
-      recalc();
-    });
-    $("input", row).addEventListener("input", (e) => {
-      qty[c.id] = +e.target.value;
-      syncRange(row, c);
-      recalc();
-    });
-    syncRange(row, c);
-  });
-
-  const out = {
-    once: $("#sum-once"),
-    month: $("#sum-month"),
-    year: $("#sum-year"),
-    market: $("#sum-market"),
-    save: $("#sum-save"),
-    saveWrap: $("#sum-save-wrap"),
-    items: $("#sum-items"),
-    send: $("#send-quote")
-  };
-  let quoteLines = [];
+  /* ---------- quote builder ---------- */
+  const list = $("#builder-list");
+  const sendBtn = $("#send-quote");
+  const picks = {};
+  let quote = { items: [], once: 0, month: 0, year: 0 };
 
   function recalc() {
     let once = 0, month = 0, mOnce = 0, mMonth = 0;
     const items = [];
-    quoteLines = [];
-    DATA.forEach((c) => {
-      const i = sel[c.id];
+    CATS.forEach((c) => {
+      const i = picks[c.id];
       if (i == null || i < 0) return;
       const t = c.tiers[i];
-      const q = qtyCfg[t.unit] ? qty[c.id] || qtyCfg[t.unit].def : 1;
-      const cost = t.price * q;
-      const low = t.market ? t.market[0] * q : cost;
-      let priceText;
-      if (recurring(t.unit)) {
-        month += cost; mMonth += low;
-        priceText = fmt(cost) + "/mo";
-      } else {
-        once += cost; mOnce += low;
-        priceText = fmt(cost);
-      }
-      if (t.monthly) { month += t.monthly; mMonth += t.monthly; priceText += ` + ${fmt(t.monthly)}/mo`; }
-      const qtyText = qtyCfg[t.unit] ? ` × ${qtyCfg[t.unit].label(q)}` : "";
-      items.push(`<li><span>${c.tab} · ${t.name}${qtyText}</span><span>${priceText}</span></li>`);
-      quoteLines.push(`- ${c.name}: ${t.name}${qtyText} (${priceText})`);
+      const lo = t.market ? Math.max(t.market[0], t.price) : t.price;
+      if (t.unit === "mo") { month += t.price; mMonth += lo; }
+      else { once += t.price; mOnce += lo; }
+      if (t.monthly) { month += t.monthly; mMonth += t.monthly; }
+      items.push({ c, t });
     });
     const year = once + month * 12;
     const mYear = mOnce + mMonth * 12;
     const save = Math.max(0, mYear - year);
-    tween(out.once, once);
-    tween(out.month, month);
-    tween(out.year, year);
-    tween(out.market, mYear);
-    tween(out.save, save);
-    out.saveWrap.classList.toggle("zero", save === 0);
-    out.items.innerHTML = items.length ? items.join("") : '<li class="empty">Nothing picked yet. Choose a plan on the left.</li>';
-    out.send.disabled = !items.length;
-    if (items.length) {
-      quoteLines.push("", `One-time: ${fmt(once)} | Monthly: ${fmt(month)} | First year: ${fmt(year)}`);
+
+    tweenText($("#sum-once"), once, fmt);
+    tweenText($("#sum-month"), month, fmt);
+    tweenText($("#sum-year"), year, fmt);
+    tweenText($("#sum-market"), mYear, fmt);
+    tweenText($("#sum-save"), save, fmt);
+    const wrap = $("#sum-save-wrap");
+    if (wrap) wrap.classList.toggle("zero", save <= 0);
+
+    const split = $("#sum-split");
+    if (split) {
+      split.textContent = once >= SPLIT_FROM
+        ? `Or pay the one-time part as 3 × ${fmt(Math.ceil(once / 3))}, 0% interest.`
+        : once > 0 ? `Pay in 3 is available from ${fmt(SPLIT_FROM)}.` : "";
     }
+
+    set("#sum-items", items.length
+      ? items.map(({ c, t }) =>
+          `<li><i class="dot" style="--c:${pillar(c.pillar).color}"></i><span>${esc(c.name)} · ${esc(t.name)}</span><b>${fmt(t.price)}${per(t)}${t.monthly ? ` + ${num(t.monthly)}/mo` : ""}</b></li>`
+        ).join("")
+      : '<li class="empty">Nothing picked yet.</li>');
+
+    if (sendBtn) sendBtn.disabled = !items.length;
+    quote = { items, once, month, year };
+  }
+
+  if (list) {
+    list.innerHTML = CATS.map((c) => {
+      const p = pillar(c.pillar);
+      const btns = [`<button type="button" aria-pressed="true" data-c="${c.id}" data-t="-1"><b>None</b><small>Not needed</small></button>`]
+        .concat(c.tiers.map((t, i) =>
+          `<button type="button" aria-pressed="false" data-c="${c.id}" data-t="${i}"><b>${esc(t.name)}</b><small>${fmt(t.price)}${per(t)}${t.monthly ? ` + ${num(t.monthly)}/mo` : ""}</small></button>`
+        )).join("");
+      return `<div class="q-cat">
+        <div class="q-name"><span class="dot" style="--c:${p.color}"></span><div><b>${esc(c.name)}</b><small>${esc(p.name)}</small></div></div>
+        <div class="seg" role="group" aria-label="${esc(c.name)}">${btns}</div>
+      </div>`;
+    }).join("");
+
+    list.addEventListener("click", (e) => {
+      const b = e.target.closest(".seg button");
+      if (!b) return;
+      picks[b.dataset.c] = +b.dataset.t;
+      $$(`.seg button[data-c="${b.dataset.c}"]`, list).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      recalc();
+    });
   }
   recalc();
 
-  /* =========================================================
-     CONTACT
-     ========================================================= */
-  const form = $("#contact-form");
-  const F = (n) => form.elements.namedItem(n);
-  const needs = $("#need-checks");
-  needs.innerHTML = DATA.map(
-    (c) => `<label class="check"><input type="checkbox" name="need" value="${c.tab}" /><span>${c.tab}</span></label>`
-  ).join("");
-
-  function tickNeed(tab) {
-    const box = $$('input[name="need"]', needs).find((x) => x.value === tab);
-    if (box) box.checked = true;
-  }
-
-  out.send.addEventListener("click", () => {
-    DATA.forEach((c) => { if (sel[c.id] > -1) tickNeed(c.tab); });
-    F("message").value = "Quote from the TretaWeb quote builder:\n" + quoteLines.join("\n") + "\n\nA bit about our project:\n";
-    F("budget").value = "Monthly plan";
-    const once = +out.once.dataset.val || 0;
-    if (once > 0) F("budget").value = once < 2000 ? "Under $2,000" : once < 10000 ? "$2,000 – $10,000" : once < 40000 ? "$10,000 – $40,000" : "$40,000+";
-    document.getElementById("contact").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
-    setTimeout(() => F("name").focus({ preventScroll: true }), 700);
-    toast("Your quote is in the form. Add your details and send.");
-  });
-
-  // tier "Get X" buttons
-  tiersEl.addEventListener("click", (e) => {
-    const a = e.target.closest("[data-enquire]");
-    if (!a) return;
-    const [cid, i] = a.dataset.enquire.split("|");
-    const c = DATA.find((d) => d.id === cid);
-    const t = c.tiers[+i];
-    tickNeed(c.tab);
-    const p = priceFor(t);
-    const line = `I'm interested in ${c.name}: ${t.name} (${fmt(p)} ${unitLabel[t.unit]}${recurring(t.unit) && annual ? ", yearly" : ""}).`;
-    if (!F("message").value.includes(line)) F("message").value = (F("message").value ? F("message").value + "\n" : "") + line;
-    setTimeout(() => F("name").focus({ preventScroll: true }), 700);
-  });
-
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const name = F("name").value.trim();
-    const email = F("email").value.trim();
-    let ok = true;
-    [["name", !!name], ["email", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)]].forEach(([f, valid]) => {
-      F(f).closest(".field").classList.toggle("invalid", !valid);
-      if (!valid) ok = false;
+  if (sendBtn) sendBtn.addEventListener("click", () => {
+    if (!quote.items.length) return;
+    const lines = quote.items.map(({ c, t }) =>
+      `- ${c.name}: ${t.name} (${fmt(t.price)}${per(t)}${t.monthly ? ` + ${fmt(t.monthly)}/mo` : ""})`
+    );
+    const message = [
+      "Quote builder estimate:",
+      ...lines,
+      "",
+      `One-time: ${fmt(quote.once)}`,
+      `Monthly: ${fmt(quote.month)}`,
+      `First-year total: ${fmt(quote.year)} (excl. 5% VAT)`
+    ].join("\n");
+    prefill({
+      message,
+      needs: quote.items.map((i) => i.c.id),
+      budget: quote.once > 0 ? budgetFor(quote.once, "once") : "Monthly plan"
     });
-    if (!ok) {
-      toast("Please add your name and a valid email.");
-      (name ? F("email") : F("name")).focus();
+    const contact = $("#contact");
+    if (contact) contact.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+    toast("Quote added to the form. Add your name and email, then send.");
+  });
+
+  /* ---------- contact form ---------- */
+  if (form) form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const note = $("#form-note");
+    const name = F("name"), email = F("email"), company = F("company");
+    const nameV = name.value.trim(), emailV = email.value.trim(), companyV = company ? company.value.trim() : "";
+    const badName = !nameV;
+    const badEmail = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailV);
+    name.closest(".field").classList.toggle("err", badName);
+    email.closest(".field").classList.toggle("err", badEmail);
+    if (badName || badEmail) {
+      if (note) { note.textContent = "Please add your name and a valid email."; note.className = "fine light err"; }
+      (badName ? name : email).focus();
       return;
     }
-    const needList = $$('input[name="need"]:checked', needs).map((x) => x.value);
+    const needs = $$('input[name="need"]:checked', form).map((i) => (cat(i.value) || {}).name).filter(Boolean);
     const body = [
-      `Name: ${name}`,
-      `Email: ${email}`,
-      F("company").value.trim() ? `Company: ${F("company").value.trim()}` : "",
+      `Name: ${nameV}`,
+      `Email: ${emailV}`,
+      `Company: ${companyV || "-"}`,
       `Budget: ${F("budget").value}`,
-      needList.length ? `Services: ${needList.join(", ")}` : "",
+      `Needs: ${needs.join(", ") || "-"}`,
       "",
       F("message").value.trim()
-    ].filter((l, i, arr) => l !== "" || (i > 0 && arr[i - 1] !== "")).join("\n");
-    const subject = `Project enquiry: ${F("company").value.trim() || name}`;
-    window.location.href = `mailto:hello@tretaweb.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    toast("Opening your email app…");
+    ].join("\n");
+    const subject = `TretaWeb enquiry from ${nameV}${companyV ? ` (${companyV})` : ""}`;
+    window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    if (note) { note.textContent = `Opening your email app. If nothing opens, write to ${EMAIL}.`; note.className = "fine light ok"; }
   });
 
+  /* ---------- counters ---------- */
+  function runCount(el) {
+    const to = +el.dataset.count;
+    if (reduce) { el.textContent = num(to); return; }
+    const t0 = performance.now(), d = 1400;
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = num(to * e);
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    setTimeout(() => { el.textContent = num(to); }, d + 100);
+  }
+
+  /* ---------- reveal + counters on scroll ---------- */
+  const counters = $$("[data-count]");
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        en.target.classList.add("in");
+        io.unobserve(en.target);
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    $$(".reveal").forEach((el) => io.observe(el));
+
+    const cio = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        cio.unobserve(en.target);
+        runCount(en.target);
+      });
+    }, { threshold: 0.6 });
+    counters.forEach((el) => cio.observe(el));
+  } else {
+    $$(".reveal").forEach((el) => el.classList.add("in"));
+    counters.forEach((el) => { el.textContent = num(+el.dataset.count); });
+  }
+
+  /* ---------- nav ---------- */
+  const nav = $("#nav");
+  const burger = $(".burger");
+  const setMenu = (open) => {
+    if (!nav || !burger) return;
+    nav.classList.toggle("open", open);
+    burger.setAttribute("aria-expanded", String(open));
+    burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  };
+  if (burger) burger.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
+  $$("#mobile-menu a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
+  window.addEventListener("resize", () => { if (window.innerWidth > 1000) setMenu(false); });
+
+  const onScroll = () => { if (nav) nav.classList.toggle("scrolled", window.scrollY > 8); };
+  window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
+
+  if ("IntersectionObserver" in window) {
+    const links = $$(".nav-links .lnk");
+    const byId = {};
+    links.forEach((a) => { byId[a.getAttribute("href").slice(1)] = a; });
+    const sio = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        links.forEach((a) => a.classList.remove("active"));
+        const a = byId[en.target.id];
+        if (a) a.classList.add("active");
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    $$("main section[id]").forEach((s) => sio.observe(s));
+  }
 })();

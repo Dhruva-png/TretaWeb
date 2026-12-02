@@ -1,6 +1,6 @@
 # TretaWeb
 
-Marketing site for TretaWeb, the IT services division of Treta World. Static HTML, CSS and JS with no build step.
+Marketing site for TretaWeb, the technology division of Treta World. Styled to match the Treta World brand (cream and ink, five-colour spectrum, square editorial layout). Prices in UAE dirhams, aimed at startups and SMEs. Static HTML, CSS and JS with no build step.
 
 ## Run locally
 
@@ -15,21 +15,23 @@ Then open http://localhost:5173.
 | Path | What it holds |
 |---|---|
 | `index.html` | Page markup and copy |
-| `assets/css/styles.css` | Design tokens (black, white, Treta red `#E53935`), layout, animation |
-| `assets/js/data.js` | **All prices and plan features**, plus market ranges used for "% under market" |
-| `assets/js/globe.js` | Hero globe (canvas, drag to spin) |
-| `assets/js/main.js` | Pricing tabs, benchmark chart, quote builder, contact form |
+| `assets/css/styles.css` | Brand tokens (cream `#f6f3ec`, ink `#0d0d0e`, Treta red `#cf2a1e`, spectrum), layout, animation |
+| `assets/js/data.js` | **All prices, plan features, the Launch Kit bundle** and the UAE market ranges used for "% under" |
+| `assets/js/globe.js` | Hero globe with Dubai as the hub (canvas, drag to spin) |
+| `assets/js/main.js` | Service rows, pricing tabs, benchmark chart, quote builder, contact form |
 
 ## Change prices
 
-Edit `assets/js/data.js`. Pricing cards, the benchmark chart, the quote builder and the "% under" badges all read from it.
+Edit `assets/js/data.js`. Service rows, pricing cards, the Launch Kit totals, the benchmark chart, the quote builder and the "% under" badges all read from it. Prices are AED, excluding 5% VAT.
+
+Each service belongs to one of five pillars (Build, Brand, Run, Protect, Automate), which sets its colour from the Treta spectrum.
 
 ## Before going live
 
-- `hello@tretaweb.com` is a placeholder. Search `index.html` and `main.js` for it.
-- The contact form opens the visitor's email app (`mailto:`). Swap for Formspree, Netlify Forms or your own endpoint if you want submissions stored.
-- Confirm the promises match how you actually work: 48h quotes, 15-min response on Business IT, 30-day bug warranty, 30-day cancellation, 15% yearly discount, $65/hr ad-hoc rate.
+- Contact email `sandeep@tretaworld.com` and WhatsApp `+971 52 972 9294` come from tretaworld.com. Swap them in `index.html` and `main.js` if TretaWeb should use its own.
+- The contact form opens the visitor's email app (`mailto:`). Swap for Formspree, Netlify Forms or your own endpoint to store submissions.
+- Confirm these promises match how you work: 48h fixed quotes, Pay in 3 (0% on projects over AED 3,000), 30-day bug warranty, 30-day cancellation, 15% yearly discount, AED 199/hr ad-hoc rate, Launch Kit at AED 3,999.
 
 ## Pricing sources
 
-Market ranges come from public 2026 pricing guides (Clutch, Dribbble, WebFX, DesignRush, Ahrefs' SEO survey and MSP benchmark posts). TretaWeb prices sit 14–42% under the low end of each range, most between 20% and 35%.
+Market ranges come from public 2026 UAE and Dubai pricing guides (web design, Shopify, app MVP, branding, SEO, managed IT, website maintenance, VAPT, WhatsApp chatbots and AI agents). Most TretaWeb prices sit 20–40% under the low end of each range. Where no UAE range exists the card says so instead of claiming a discount.
