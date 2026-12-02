@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TretaWeb — IT services by Treta World</title>
+  <meta name="description" content="TretaWeb is the IT services division of Treta World. Websites, mobile apps, managed IT, cybersecurity, cloud, AI and design, priced about 20–35% under typical market rates." />
+  <meta name="theme-color" content="#060607" />
+  <meta property="og:title" content="TretaWeb — IT that powers your whole world" />
+  <meta property="og:description" content="Websites, apps, cloud, cybersecurity, managed IT and AI. Honest, published prices." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"><span></span></div>
+
+  <!-- ============ NAV ============ -->
+  <header class="nav" id="nav">
+    <div class="nav-inner">
+      <a href="#top" class="brand" aria-label="TretaWeb home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <defs>
+            <linearGradient id="bm" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#FF7A59"/><stop offset=".55" stop-color="#E53935"/><stop offset="1" stop-color="#A3122B"/>
+            </linearGradient>
+          </defs>
+          <path d="M16 3.6 22 13.9H10Z" fill="url(#bm)"/>
+          <path d="M9.6 15.2 15.3 25.4H3.9Z" fill="#F4F4F5"/>
+          <path d="M22.4 15.2 28.1 25.4H16.7Z" fill="#C62828"/>
+        </svg>
+        <span class="brand-word">Treta<b>Web</b></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#services">Services</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#builder">Quote builder</a>
+        <a href="#process">Process</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-cta">
+        <a href="#contact" class="btn btn-primary btn-sm">Get a quote <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span></button>
+      </div>
+    </div>
+    <div class="mobile-menu" id="mobile-menu">
+      <a href="#services">Services</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#builder">Quote builder</a>
+      <a href="#process">Process</a>
+      <a href="#faq">FAQ</a>
+      <a href="#contact" class="btn btn-primary">Get a free quote</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="top">
+      <div class="hero-bg" aria-hidden="true">
+        <div class="grid-lines"></div>
+        <div class="glow glow-a"></div>
+        <div class="glow glow-b"></div>
+      </div>
+
+      <div class="container hero-inner">
+        <a href="#contact" class="pill hero-pill">
+          <span class="pill-dot"></span>
+          <span>A <b>Treta World</b> company</span>
+          <span class="pill-sep"></span>
+          <span class="pill-muted">Now booking January 2027</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>
+        </a>
+
+        <h1 class="hero-title">
+          <span class="w" style="--i:0"><span>IT</span></span>
+          <span class="w" style="--i:1"><span>that</span></span>
+          <span class="w" style="--i:2"><span>powers</span></span>
+          <br class="br-lg" />
+          <span class="w" style="--i:3"><span>your</span></span>
+          <span class="w" style="--i:4"><em>whole</em></span>
+          <span class="w" style="--i:5"><em>world.</em></span>
+        </h1>
+
+        <p class="hero-sub">
+          TretaWeb is the technology division of Treta World. We design, build, secure and run the systems behind growing businesses, from websites and apps to cloud, cybersecurity and AI, at prices about <strong>20–35% under typical market rates</strong>.
+        </p>
+
+        <div class="hero-ctas">
+          <a href="#contact" class="btn btn-primary btn-lg">Get a free quote <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+          <a href="#pricing" class="btn btn-ghost btn-lg">See all prices</a>
+        </div>
+
+        <ul class="hero-checks">
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>Fixed-price quotes in 48h</li>
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>No lock-in contracts</li>
+          <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>You own everything</li>
+        </ul>
+      </div>
+
+      <div class="globe-wrap" aria-hidden="true">
+        <canvas id="globe"></canvas>
+        <div class="chip chip-1"><span class="dot ok"></span><div><b>All systems operational</b><small>24/7 monitoring</small></div></div>
+        <div class="chip chip-2"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 9.5C8 19.3 5 15.5 5 11V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span><div><b>Threat blocked</b><small>edge firewall · 2s ago</small></div></div>
+        <div class="chip chip-3"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/></svg></span><div><b>Quote sent</b><small>fixed price · 48h</small></div></div>
+        <div class="chip chip-4"><span class="dot ok"></span><div><b>Deploy succeeded</b><small>main → production</small></div></div>
+      </div>
+    </section>
+
+    <!-- ============ STACK MARQUEE ============ -->
+    <section class="stack" aria-label="Platforms we work with">
+      <p class="stack-label">Built on the platforms you already trust</p>
+      <div class="marquee">
+        <div class="marquee-track">
+          <span>AWS</span><span>Microsoft Azure</span><span>Google Cloud</span><span>Microsoft 365</span><span>Cloudflare</span><span>Shopify</span><span>WordPress</span><span>React</span><span>Next.js</span><span>Flutter</span><span>Kubernetes</span><span>Stripe</span><span>Figma</span><span>n8n</span><span>OpenAI</span><span>Anthropic</span>
+          <span aria-hidden="true">AWS</span><span aria-hidden="true">Microsoft Azure</span><span aria-hidden="true">Google Cloud</span><span aria-hidden="true">Microsoft 365</span><span aria-hidden="true">Cloudflare</span><span aria-hidden="true">Shopify</span><span aria-hidden="true">WordPress</span><span aria-hidden="true">React</span><span aria-hidden="true">Next.js</span><span aria-hidden="true">Flutter</span><span aria-hidden="true">Kubernetes</span><span aria-hidden="true">Stripe</span><span aria-hidden="true">Figma</span><span aria-hidden="true">n8n</span><span aria-hidden="true">OpenAI</span><span aria-hidden="true">Anthropic</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ STATEMENT ============ -->
+    <section class="statement" id="about">
+      <div class="container">
+        <p class="eyebrow reveal">Why TretaWeb</p>
+        <p class="statement-text" id="statement">
+          We design, build, secure and run the technology behind ambitious businesses. One accountable team. Fixed prices. No lock‑in. Great IT shouldn't cost a fortune, so ours doesn't.
+        </p>
+
+        <div class="stats">
+          <div class="stat reveal" style="--d:0">
+            <div class="stat-num"><span data-count="20">0</span>–<span data-count="35">0</span><i>%</i></div>
+            <p>under typical 2026 market rates across our services</p>
+          </div>
+          <div class="stat reveal" style="--d:1">
+            <div class="stat-num"><span data-count="48">0</span><i>h</i></div>
+            <p>to a fixed-price, itemized quote after your free call</p>
+          </div>
+          <div class="stat reveal" style="--d:2">
+            <div class="stat-num"><span data-count="15">0</span><i>min</i></div>
+            <p>critical response time on Business &amp; Secure+ IT plans</p>
+          </div>
+          <div class="stat reveal" style="--d:3">
+            <div class="stat-num"><span data-count="100">0</span><i>%</i></div>
+            <p>of the code, designs and accounts are owned by you</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SERVICES ============ -->
+    <section class="section services" id="services">
+      <div class="container">
+        <header class="section-head">
+          <p class="eyebrow reveal">Services</p>
+          <h2 class="reveal" style="--d:1">Everything IT. <em>One partner.</em></h2>
+          <p class="lede reveal" style="--d:2">Nine services, one team, one invoice. Start with what's urgent and add the rest when you're ready.</p>
+        </header>
+
+        <div class="bento">
+          <!-- Web -->
+          <article class="card spot span-4 reveal" style="--d:0">
+            <div class="viz viz-web" aria-hidden="true">
+              <div class="browser">
+                <div class="browser-bar"><i></i><i></i><i></i><span>yourbrand.com</span></div>
+                <div class="browser-body">
+                  <div class="sk-col">
+                    <span class="sk sk-pill"></span>
+                    <span class="sk sk-h1"></span>
+                    <span class="sk sk-h1 short"></span>
+                    <span class="sk sk-p"></span>
+                    <span class="sk sk-p short"></span>
+                    <span class="sk-btns"><span class="sk sk-btn red"></span><span class="sk sk-btn"></span></span>
+                  </div>
+                  <div class="sk-media"></div>
+                </div>
+              </div>
+              <div class="score">
+                <svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18"/><circle class="arc" cx="22" cy="22" r="18"/></svg>
+                <span>99</span><small>Performance</small>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="card-title"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg></span><h3>Web Design &amp; Development</h3></div>
+              <p>Marketing sites, stores and web apps that load fast, rank well and turn visitors into customers.</p>
+              <a class="card-link" href="#pricing" data-cat="web">From <b>$1,190</b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+            </div>
+          </article>
+
+          <!-- Managed IT -->
+          <article class="card spot span-2 reveal" style="--d:1">
+            <div class="viz viz-status" aria-hidden="true">
+              <div class="status-row"><span class="dot ok"></span>Help desk<em>online</em></div>
+              <div class="status-row"><span class="dot ok"></span>Backups<em>02:00 ✓</em></div>
+              <div class="status-row"><span class="dot ok"></span>Patches<em>34/34</em></div>
+              <div class="status-row"><span class="dot red"></span>Threats blocked<em>today</em></div>
+            </div>
+            <div class="card-body">
+              <div class="card-title"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 13v-1a8 8 0 0116 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-2 2.5-5 2.5"/></svg></span><h3>Managed IT Support</h3></div>
+              <p>Help desk, devices, Microsoft 365 and backups, handled for a flat fee per user.</p>
+              <a class="card-link" href="#pricing" data-cat="managed">From <b>$79</b>/user/mo<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+            </div>
+          </article>
+
+          <!-- Security -->
+          <article class="card spot span-2 reveal" style="--d:0">
+            <div class="viz viz-radar" aria-hidden="true">
+              <div class="radar"><span class="sweep"></span><i class="blip b1"></i><i class="blip b2"></i><i class="blip b3"></i></div>
+            </div>
+            <div class="card-body">
+              <div class="card-title"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 9.5C8 19.3 5 15.5 5 11V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span><h3>Cybersecurity</h3></div>
+              <p>Vulnerability scans, penetration tests and audits with plain-English reports and free retests.</p>
+              <a class="card-link" href="#pricing" data-cat="security">From <b>$790</b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+            </div>
+          </article>
+
+          <!-- Cloud -->
+          <article class="card spot span-2 reveal" style="--d:1">
+            <div class="viz viz-cloud" aria-hidden="true">
+              <div class="layers">
+                <span class="layer l3">Infra</span>
+                <span class="layer l2">Data</span>
+                <span class="layer l1">App</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="card-title"><span class="ico"><svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 01-.6-8.96A6 6 0 0118 8.5a4.75 4.75 0 01-.5 9.5H7z"/></svg></span><h3>Cloud &amp; DevOps</h3></div>
+              <p>Migrations to AWS, Azure or Google Cloud, then CI/CD, monitoring and cost control.</p>
+              <a class="card-link" href="#pricing" data-cat="cloud">From <b>$990</b>/mo<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+            </div>
+          </article>
+
+          <!-- Mobile -->
+          <article class="card spot span-2 reveal" style="--d:2">
+            <div class="viz viz-phone" aria-hidden="true">
+              <div class="phone">
+                <span class="notch"></span>
+                <span class="sk sk-h1"></span>
+                <span class="ph-card"></span>
+                <span class="ph-row"><i></i><i></i><i></i></span>
+                <span class="fab">+</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="card-title"><span class="ico"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg></span><h3>Mobile Apps</h3></div>
+              <p>iOS and Android from one codebase. From quick MVPs to full products.</p>
+              <a class="card-link" href="#pricing" data-cat="apps">From <b>$7,900</b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+            </div>
+          </article>
+
+          <!-- AI -->
+          <article class="card spot span-3 reveal" style="--d:0">
+            <div class="viz viz-chat" aria-hidden="true">
+              <div class="bubble me">Can I move my install to Friday?</div>
+              <div class="typing"><i></i><i></i><i></i></div>
+              <div class="bubble bot"><span class="bot-tag">Treta AI</span>Done. You're booked for Fri 10:00 and the confirmation is in your inbox.</div>
+            </div>
+            <div class="card-body">
+              <div class="card-title"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span><h3>AI &amp; Automation</h3></div>
+              <p>Assistants trained on your business, and automations that remove the copy-paste from every day.</p>
+              <a class="card-link" href="#pricing" data-cat="ai">From <b>$1,990</b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+            </div>
+          </article>
+
+          <!-- Design -->
+          <article class="card spot span-3 reveal" style="--d:1">
+            <div class="viz viz-design" aria-hidden="true">
+              <div class="specimen">Aa<em>Aa</em></div>
+              <div class="swatches"><i style="--c:#E53935"></i><i style="--c:#F4F4F5"></i><i style="--c:#1A1A20"></i><i style="--c:#FF7A59"></i></div>
+              <div class="cursor-tag">Brand v2</div>
+            </div>
+            <div class="card-body">
+              <div class="card-title"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/></svg></span><h3>Design &amp; Branding</h3></div>
+              <p>Logos, brand systems and product UI/UX that make you look like the market leader.</p>
+              <a class="card-link" href="#pricing" data-cat="design">From <b>$390</b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+            </div>
+          </article>
+
+          <!-- SEO -->
+          <article class="card spot span-3 reveal" style="--d:0">
+            <div class="viz viz-seo" aria-hidden="true">
+              <svg viewBox="0 0 300 110" preserveAspectRatio="none">
+                <defs><linearGradient id="seoFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E53935" stop-opacity=".35"/><stop offset="1" stop-color="#E53935" stop-opacity="0"/></linearGradient></defs>
+                <path class="seo-area" d="M0 100 L0 92 C30 90 45 86 70 84 C95 82 110 76 135 70 C160 64 175 66 200 50 C225 34 250 30 275 18 L300 10 L300 100 Z" fill="url(#seoFill)"/>
+                <path class="seo-line" d="M0 92 C30 90 45 86 70 84 C95 82 110 76 135 70 C160 64 175 66 200 50 C225 34 250 30 275 18 L300 10" fill="none"/>
+              </svg>
+              <span class="rank">#1</span>
+            </div>
+            <div class="card-body">
+              <div class="card-title"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span><h3>SEO &amp; Growth</h3></div>
+              <p>Rank on Google and get cited in AI answers, with monthly reports in plain numbers.</p>
+              <a class="card-link" href="#pricing" data-cat="seo">From <b>$690</b>/mo<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+            </div>
+          </article>
+
+          <!-- Care -->
+          <article class="card spot span-3 reveal" style="--d:1">
+            <div class="viz viz-uptime" aria-hidden="true">
+              <div class="uptime-head"><span><span class="dot ok"></span>yourbrand.com</span><b>99.98%</b></div>
+              <div class="bars" id="uptime-bars"></div>
+              <div class="uptime-foot"><span>30 days ago</span><span>Today</span></div>
+            </div>
+            <div class="card-body">
+              <div class="card-title"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></span><h3>Care &amp; Hosting</h3></div>
+              <p>Hosting, updates, backups and small fixes, so your site never turns into a problem.</p>
+              <a class="card-link" href="#pricing" data-cat="care">From <b>$39</b>/mo<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PRICING ============ -->
+    <section class="section pricing" id="pricing">
+      <div class="pricing-glow" aria-hidden="true"></div>
+      <div class="container">
+        <header class="section-head center">
+          <p class="eyebrow reveal">Pricing</p>
+          <h2 class="reveal" style="--d:1">Honest prices. <em>Published.</em></h2>
+          <p class="lede reveal" style="--d:2">Most agencies hide prices behind a sales call. We benchmarked every service against 2026 market rates, then priced under them.</p>
+        </header>
+
+        <div class="tabs-wrap reveal" style="--d:2">
+          <div class="tabs" role="tablist" aria-label="Service category" id="price-tabs"></div>
+        </div>
+
+        <div class="price-meta">
+          <p class="price-intro" id="price-intro"></p>
+          <div class="billing" id="billing" hidden>
+            <span>Monthly</span>
+            <button class="switch" role="switch" aria-checked="false" aria-label="Bill yearly and save 15%"><i></i></button>
+            <span>Yearly <em>−15%</em></span>
+          </div>
+        </div>
+
+        <div class="tiers" id="tiers" role="tabpanel" aria-live="polite"></div>
+
+        <div class="price-foot">
+          <div class="hourly">
+            <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <div><b>Need something small?</b> Ad-hoc help is <strong>$65/hr</strong>, billed in 15-minute blocks. <span class="muted">Typical IT consultant: $100–$149/hr.</span></div>
+          </div>
+          <p class="sources">Market ranges come from public 2026 pricing guides (Clutch, Dribbble, WebFX, DesignRush, Ahrefs' SEO survey and industry MSP benchmarks). "Under market" compares our price with the low end of each range. Final quotes depend on scope.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ BENCHMARK ============ -->
+    <section class="section bench" id="benchmark">
+      <div class="container bench-grid">
+        <header class="section-head">
+          <p class="eyebrow reveal">Benchmark</p>
+          <h2 class="reveal" style="--d:1">Where we <em>stand.</em></h2>
+          <p class="lede reveal" style="--d:2">Each bar is the typical 2026 market range for that service. The red dot is our price. Hover a row for the numbers.</p>
+          <div class="legend reveal" style="--d:3">
+            <span><i class="lg-range"></i>Typical market range</span>
+            <span><i class="lg-dot"></i>TretaWeb price</span>
+          </div>
+        </header>
+        <div class="bench-chart reveal" style="--d:1" id="bench" role="table" aria-label="TretaWeb prices compared with typical market ranges"></div>
+      </div>
+      <div class="tooltip" id="tip" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- ============ QUOTE BUILDER ============ -->
+    <section class="section builder" id="builder">
+      <div class="container">
+        <header class="section-head center">
+          <p class="eyebrow reveal">Quote builder</p>
+          <h2 class="reveal" style="--d:1">Price your project <em>in 60 seconds.</em></h2>
+          <p class="lede reveal" style="--d:2">Pick what you need. We'll show the total, what the market would charge, and send it to us in one click.</p>
+        </header>
+
+        <div class="builder-grid">
+          <div class="builder-list reveal" id="builder-list"></div>
+
+          <aside class="summary reveal" style="--d:1" aria-live="polite">
+            <div class="summary-card">
+              <p class="eyebrow">Your estimate</p>
+              <div class="sum-row big"><span>One-time</span><b id="sum-once">$0</b></div>
+              <div class="sum-row big"><span>Monthly</span><b id="sum-month">$0</b></div>
+              <div class="sum-divider"></div>
+              <div class="sum-row"><span>First-year total</span><b id="sum-year">$0</b></div>
+              <div class="sum-row"><span>Market low, same scope</span><b id="sum-market" class="muted">$0</b></div>
+              <div class="save" id="sum-save-wrap">
+                <span>You save about</span>
+                <b id="sum-save">$0</b>
+                <small>in year one vs. the low end of market</small>
+              </div>
+              <ul class="sum-items" id="sum-items"><li class="empty">Nothing picked yet. Choose a plan on the left.</li></ul>
+              <button class="btn btn-primary btn-lg btn-block" id="send-quote" disabled>Send me this quote <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+              <p class="fine">Estimate only. Your fixed-price quote arrives within 48 hours.</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PROCESS ============ -->
+    <section class="section process" id="process">
+      <div class="container">
+        <header class="section-head">
+          <p class="eyebrow reveal">Process</p>
+          <h2 class="reveal" style="--d:1">From first call to <em>always on.</em></h2>
+        </header>
+
+        <ol class="steps" id="steps">
+          <li class="step reveal" style="--d:0">
+            <span class="step-num">01</span>
+            <h3>Discover</h3>
+            <p>A free 30-minute call. We learn the goal, the budget and what's already in place.</p>
+            <span class="step-tag">Day 0</span>
+          </li>
+          <li class="step reveal" style="--d:1">
+            <span class="step-num">02</span>
+            <h3>Quote</h3>
+            <p>A fixed, itemized price and timeline in writing within 48 hours. No surprises later.</p>
+            <span class="step-tag">≤ 48h</span>
+          </li>
+          <li class="step reveal" style="--d:2">
+            <span class="step-num">03</span>
+            <h3>Build</h3>
+            <p>Weekly demos, a shared board, one point of contact. You see progress, not excuses.</p>
+            <span class="step-tag">Weekly demos</span>
+          </li>
+          <li class="step reveal" style="--d:3">
+            <span class="step-num">04</span>
+            <h3>Run</h3>
+            <p>Launch, a 30-day bug warranty, then optional care, monitoring and support.</p>
+            <span class="step-tag">24/7 optional</span>
+          </li>
+        </ol>
+
+        <div class="promises">
+          <div class="promise reveal" style="--d:0"><span class="ico"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg></span><div><h4>Fixed price, in writing</h4><p>The quote is the invoice. Scope changes are agreed before work starts.</p></div></div>
+          <div class="promise reveal" style="--d:1"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 9.5C8 19.3 5 15.5 5 11V6l7-3z"/></svg></span><div><h4>30-day bug warranty</h4><p>If something we built breaks after launch, we fix it free.</p></div></div>
+          <div class="promise reveal" style="--d:2"><span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 017.5-2"/></svg></span><div><h4>No lock-in</h4><p>Monthly plans cancel with 30 days' notice. No long contracts.</p></div></div>
+          <div class="promise reveal" style="--d:3"><span class="ico"><svg viewBox="0 0 24 24"><path d="M15 7a4 4 0 11-8 0 4 4 0 018 0z"/><path d="M4 21v-1a6 6 0 016-6h2M16 15l2 2 4-4"/></svg></span><div><h4>You own it all</h4><p>Code, designs, domains and admin accounts live in your name.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="section faq" id="faq">
+      <div class="container faq-grid">
+        <header class="section-head">
+          <p class="eyebrow reveal">FAQ</p>
+          <h2 class="reveal" style="--d:1">Good <em>questions.</em></h2>
+          <p class="lede reveal" style="--d:2">Still curious? <a href="#contact" class="link">Ask us directly</a>. A human replies within one business day.</p>
+        </header>
+        <div class="faq-list">
+          <details class="reveal" style="--d:0" open>
+            <summary>Why are your prices lower than other agencies?<i></i></summary>
+            <p>We benchmark every service against public 2026 market data, then run lean: reusable building blocks, automation inside our own delivery, and no expensive downtown office to pay for. You get the quality without the overhead.</p>
+          </details>
+          <details class="reveal" style="--d:1">
+            <summary>Are the prices on this page final?<i></i></summary>
+            <p>They're starting prices for the scope listed. After a free 30-minute call we send a fixed, itemized quote within 48 hours, and that's the price you pay.</p>
+          </details>
+          <details class="reveal" style="--d:2">
+            <summary>Do I own the website, app and code?<i></i></summary>
+            <p>Yes. Source code, design files, domains and admin accounts are set up in your name. If you ever leave, you take everything with you.</p>
+          </details>
+          <details class="reveal" style="--d:3">
+            <summary>Can I cancel a monthly plan?<i></i></summary>
+            <p>Any time, with 30 days' notice. Prefer to commit? Paying yearly saves 15% on every monthly plan.</p>
+          </details>
+          <details class="reveal" style="--d:4">
+            <summary>Where do you work, and in what currency?<i></i></summary>
+            <p>We work remotely with clients worldwide and on-site where it makes sense. Prices are shown in USD; we can invoice in your local currency at the day's rate.</p>
+          </details>
+          <details class="reveal" style="--d:5">
+            <summary>Can you take over systems someone else built?<i></i></summary>
+            <p>Yes. We start with a short audit, fix what's urgent, document everything, and then improve it step by step without breaking what already works.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CONTACT ============ -->
+    <section class="section contact" id="contact">
+      <div class="contact-glow" aria-hidden="true"></div>
+      <div class="container contact-grid">
+        <div class="contact-copy">
+          <p class="eyebrow reveal">Contact</p>
+          <h2 class="reveal" style="--d:1">Let's build what's <em>next.</em></h2>
+          <p class="lede reveal" style="--d:2">Tell us what you need. You'll get a reply within one business day and a fixed-price quote within 48 hours of our call.</p>
+          <ul class="contact-points reveal" style="--d:3">
+            <li><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span><a href="mailto:hello@tretaweb.com">hello@tretaweb.com</a></li>
+            <li><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg></span>Serving clients worldwide</li>
+            <li><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Mon–Fri, 9:00–18:00 · 24/7 on IT plans</li>
+          </ul>
+        </div>
+
+        <form class="form reveal" style="--d:2" id="contact-form" novalidate>
+          <div class="field-row">
+            <label class="field"><span>Name</span><input name="name" autocomplete="name" required placeholder="Your name" /></label>
+            <label class="field"><span>Work email</span><input name="email" type="email" autocomplete="email" required placeholder="you@company.com" /></label>
+          </div>
+          <div class="field-row">
+            <label class="field"><span>Company</span><input name="company" autocomplete="organization" placeholder="Company name" /></label>
+            <label class="field"><span>Budget</span>
+              <select name="budget">
+                <option>Under $2,000</option>
+                <option selected>$2,000 – $10,000</option>
+                <option>$10,000 – $40,000</option>
+                <option>$40,000+</option>
+                <option>Monthly plan</option>
+              </select>
+            </label>
+          </div>
+          <fieldset class="field">
+            <legend>What do you need?</legend>
+            <div class="checks" id="need-checks"></div>
+          </fieldset>
+          <label class="field"><span>Project details</span><textarea name="message" rows="5" placeholder="A few lines about your goals, timeline and anything already in place."></textarea></label>
+          <button class="btn btn-primary btn-lg btn-block" type="submit">Send message <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+          <p class="fine" id="form-note">Opens your email app with everything filled in. We never share your details.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a href="#top" class="brand" aria-label="TretaWeb home">
+            <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M16 3.6 22 13.9H10Z" fill="url(#bm)"/>
+              <path d="M9.6 15.2 15.3 25.4H3.9Z" fill="#F4F4F5"/>
+              <path d="M22.4 15.2 28.1 25.4H16.7Z" fill="#C62828"/>
+            </svg>
+            <span class="brand-word">Treta<b>Web</b></span>
+          </a>
+          <p>The IT services division of Treta World. Build, secure and run your technology at honest prices.</p>
+        </div>
+        <div class="footer-cols">
+          <div>
+            <h5>Services</h5>
+            <a href="#pricing" data-cat="web">Websites</a>
+            <a href="#pricing" data-cat="apps">Mobile apps</a>
+            <a href="#pricing" data-cat="managed">Managed IT</a>
+            <a href="#pricing" data-cat="security">Cybersecurity</a>
+            <a href="#pricing" data-cat="cloud">Cloud &amp; DevOps</a>
+          </div>
+          <div>
+            <h5>&nbsp;</h5>
+            <a href="#pricing" data-cat="ai">AI &amp; Automation</a>
+            <a href="#pricing" data-cat="design">Design</a>
+            <a href="#pricing" data-cat="seo">SEO &amp; Growth</a>
+            <a href="#pricing" data-cat="care">Care &amp; Hosting</a>
+          </div>
+          <div>
+            <h5>Company</h5>
+            <a href="#about">About</a>
+            <a href="#process">Process</a>
+            <a href="#builder">Quote builder</a>
+            <a href="#faq">FAQ</a>
+            <a href="#contact">Contact</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-word" aria-hidden="true">TretaWeb</div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> TretaWeb · A Treta World company</span>
+        <span>Prices in USD · Benchmarked December 2026</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/globe.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
