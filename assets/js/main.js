@@ -204,7 +204,7 @@
       const market = mk || u
         ? `<div class="t-market">${u ? `<span class="under"><span class="dot" style="--c:currentColor"></span>${u}% under</span>` : ""}<span>${esc(mk)}</span></div>`
         : "";
-      return `<article class="tier${t.popular ? " pop" : ""}" style="--c:${p.color};--i:${i}">
+      return `<article class="tier spot${t.popular ? " pop" : ""}" style="--c:${p.color};--i:${i}">
         <div class="t-top"><h3 class="t-name">${esc(t.name)}</h3>${t.popular ? '<span class="t-badge">Most picked</span>' : ""}</div>
         <p class="t-blurb">${esc(t.blurb)}</p>
         <div class="t-price"><span class="cur">AED</span><b>${num(price)}</b><span class="per">${unitLabel}</span></div>
@@ -561,6 +561,46 @@
     setTimeout(() => { el.textContent = num(to); }, d + 100);
   }
 
+  /* ---------- headline word reveal ---------- */
+  /* Each word is wrapped in a mask and rises into place. The heading keeps
+     its full text as an aria-label, so screen readers hear one sentence. */
+  function splitWords(h) {
+    const label = h.textContent.replace(/\s+/g, " ").trim();
+    let wi = 0;
+    const walk = (node) => {
+      Array.from(node.childNodes).forEach((ch) => {
+        if (ch.nodeType === 1) { walk(ch); return; }
+        if (ch.nodeType !== 3) return;
+        const frag = document.createDocumentFragment();
+        ch.textContent.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(" ")); return; }
+          const w = document.createElement("span");
+          const inner = document.createElement("span");
+          w.className = "w";
+          w.setAttribute("aria-hidden", "true");
+          inner.textContent = part;
+          inner.style.setProperty("--wi", wi++);
+          w.appendChild(inner);
+          frag.appendChild(w);
+        });
+        ch.replaceWith(frag);
+      });
+    };
+    walk(h);
+    h.setAttribute("aria-label", label);
+    h.classList.add("sw");
+    /* the words carry the motion now, so the heading itself should not also fade in */
+    const host = h.closest(".reveal");
+    if (host === h) h.classList.remove("reveal");
+    else if (host) {
+      host.classList.remove("reveal");
+      Array.from(host.children).forEach((c) => { if (c !== h) c.classList.add("reveal"); });
+    }
+  }
+  const splitHeads = reduce ? [] : $$(".hero h1, main h2");
+  splitHeads.forEach(splitWords);
+
   /* ---------- reveal + counters on scroll ---------- */
   const counters = $$("[data-count]");
   if ("IntersectionObserver" in window) {
@@ -573,6 +613,15 @@
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
     $$(".reveal").forEach((el) => io.observe(el));
 
+    const hio = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        en.target.classList.add("on");
+        hio.unobserve(en.target);
+      });
+    }, { rootMargin: "0px 0px -6% 0px" });
+    splitHeads.forEach((h) => hio.observe(h));
+
     const cio = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
         if (!en.isIntersecting) return;
@@ -583,7 +632,53 @@
     counters.forEach((el) => cio.observe(el));
   } else {
     $$(".reveal").forEach((el) => el.classList.add("in"));
+    splitHeads.forEach((h) => h.classList.add("on"));
     counters.forEach((el) => { el.textContent = num(+el.dataset.count); });
+  }
+
+  /* ---------- pointer polish (mouse and trackpad only) ---------- */
+  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    /* card spotlight follows the cursor */
+    document.addEventListener("pointermove", (e) => {
+      const s = e.target.closest && e.target.closest(".spot");
+      if (!s) return;
+      const r = s.getBoundingClientRect();
+      s.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      s.style.setProperty("--my", `${e.clientY - r.top}px`);
+    }, { passive: true });
+
+    /* key buttons lean a few pixels toward the cursor */
+    if (!reduce) $$(".mag").forEach((el) => {
+      el.addEventListener("pointermove", (e) => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = `translate(${(x * 14).toFixed(1)}px, ${(y * 10).toFixed(1)}px)`;
+      });
+      el.addEventListener("pointerleave", () => { el.style.transform = ""; });
+    });
+  }
+
+  /* ---------- reading progress ---------- */
+  const prog = $(".progress");
+  const setProg = () => {
+    if (!prog) return;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    prog.style.setProperty("--p", max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)).toFixed(4) : "0");
+  };
+  window.addEventListener("scroll", setProg, { passive: true });
+  window.addEventListener("resize", setProg);
+  setProg();
+
+  /* ---------- Dubai clock (GST is UTC+4 all year, no daylight saving) ---------- */
+  const clocks = $$(".dxb");
+  if (clocks.length) {
+    const tick = () => {
+      const t = new Date(Date.now() + 4 * 3600e3).toISOString().slice(11, 16);
+      clocks.forEach((el) => { el.textContent = t; el.setAttribute("datetime", t); });
+    };
+    tick();
+    setInterval(tick, 15000);
   }
 
   /* ---------- nav ---------- */
