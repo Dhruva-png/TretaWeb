@@ -17,7 +17,7 @@ Then open http://localhost:5173.
 | `index.html` | Page markup and copy |
 | `assets/css/styles.css` | Brand tokens (cream `#f6f3ec`, ink `#0d0d0e`, Treta red `#cf2a1e`, spectrum), layout, animation |
 | `assets/js/data.js` | **All prices, plan features, the Launch Kit bundle** and the UAE market ranges used for "% under" |
-| `assets/js/globe.js` | Hero globe with Dubai as the hub (canvas, drag to spin) |
+| `assets/js/globe.js` | Hero globe: dotted continents (Natural Earth land, public domain, baked into a 1° mask), routes out of Dubai, drag to spin |
 | `assets/js/main.js` | Service rows, pricing tabs, benchmark chart, quote builder, contact form |
 
 ## Change prices
