@@ -19,6 +19,17 @@ Then open http://localhost:5173.
 | `assets/js/data.js` | **All prices, plan features, the Launch Kit bundle** and the UAE market ranges used for "% under" |
 | `assets/js/globe.js` | Hero globe: dotted continents (Natural Earth land, public domain, baked into a 1° mask), routes out of Dubai, drag to spin |
 | `assets/js/main.js` | Service rows, pricing tabs, benchmark chart, quote builder, contact form |
+| `assets/img/og.jpg` | 1200×630 share image for link previews (WhatsApp, LinkedIn, X, Slack) |
+
+## Deploy
+
+Planned home: `https://web.tretaworld.com`, on Cloudflare Pages like `concepts.tretaworld.com`.
+
+1. Cloudflare → Workers & Pages → Create → Pages → Connect to Git → `Dhruva-png/TretaWeb`. Framework: None, build command: empty, output directory: `/`.
+2. In the Pages project, Custom domains → add `web.tretaworld.com`.
+3. Namecheap cPanel → Zone Editor → `tretaworld.com` → CNAME `web` → `<project>.pages.dev`.
+
+Every push to `main` redeploys. If the site lands on a different address, change `https://web.tretaworld.com/` in the `<head>` of `index.html` (canonical, `og:url`, `og:image`). Share previews are cached by each app; re-scrape a changed one with LinkedIn Post Inspector or the Facebook Sharing Debugger.
 
 ## Change prices
 
