@@ -10,7 +10,7 @@
   const CATS = window.TRETA_PRICING || [];
   const KIT = window.TRETA_KIT;
   const BENCH = window.TRETA_BENCH || [];
-  const EMAIL = "sandeep@tretaworld.com";
+  const EMAIL = "dhruva@tretaworld.com";
   const WA_NUMBER = "971529729294";
   const STORE_KEY = "tretaweb-quote";
   const YEARLY_OFF = 0.15;

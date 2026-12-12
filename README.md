@@ -49,7 +49,7 @@ The "Clients" section stays hidden until `window.TRETA_PROOF` in `assets/js/data
 
 ## Before going live
 
-- Contact email `sandeep@tretaworld.com` and WhatsApp `+971 52 972 9294` come from tretaworld.com. Swap them in `index.html` (search `971529729294`) and `main.js` (`EMAIL`, `WA_NUMBER`) if TretaWeb should use its own.
+- Contact email is `dhruva@tretaworld.com` (`index.html` contact button and footer, `main.js` `EMAIL`). WhatsApp `+971 52 972 9294` comes from tretaworld.com; swap it in `index.html` (search `971529729294`) and `main.js` (`WA_NUMBER`) if TretaWeb should use its own.
 - The contact form opens the visitor's email app (`mailto:`). Swap for Formspree, Netlify Forms or your own endpoint to store submissions.
 - Confirm these promises match how you work: 48h fixed quotes, Pay in 3 (0% on projects over AED 3,000), 30-day bug warranty, 30-day cancellation, 15% yearly discount, AED 199/hr ad-hoc rate, Launch Kit at AED 3,999.
 
