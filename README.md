@@ -23,13 +23,13 @@ Then open http://localhost:5173.
 
 ## Deploy
 
-Planned home: `https://web.tretaworld.com`, on Cloudflare Pages like `concepts.tretaworld.com`.
+Live at `web.tretaworld.com`, on the tretaworld.com Namecheap shared hosting (cPanel).
 
-1. Cloudflare → Workers & Pages → Create → Pages → Connect to Git → `Dhruva-png/TretaWeb`. Framework: None, build command: empty, output directory: `/`.
-2. In the Pages project, Custom domains → add `web.tretaworld.com`.
-3. Namecheap cPanel → Zone Editor → `tretaworld.com` → CNAME `web` → `<project>.pages.dev`.
+- The site is a git clone of this repo in `~/web.tretaworld.com`, which is the domain's document root. An untracked `.htaccess` there turns off folder listings, hides `.git`, `.claude` and `README.md`, and redirects HTTP to HTTPS (cPanel's own "Force HTTPS Redirect" toggle is greyed out on this plan).
+- **To publish a change:** push to `main`, then in cPanel → Terminal run `cd ~/web.tretaworld.com && git pull`. (Terminal needs SSH access on: cPanel → Manage Shell.)
+- SSL is Namecheap's free certificate (SSL.com), installed by cPanel when the domain was added. The first one expires 28 June 2027; check it renews.
 
-Every push to `main` redeploys. If the site lands on a different address, change `https://web.tretaworld.com/` in the `<head>` of `index.html` (canonical, `og:url`, `og:image`). Share previews are cached by each app; re-scrape a changed one with LinkedIn Post Inspector or the Facebook Sharing Debugger.
+If the site moves to a different address, change `https://web.tretaworld.com/` in the `<head>` of `index.html` (canonical, `og:url`, `og:image`). Share previews are cached by each app; re-scrape a changed one with LinkedIn Post Inspector or the Facebook Sharing Debugger.
 
 ## Change prices
 
