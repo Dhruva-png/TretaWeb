@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /build/
+Disallow: /enquiry.php
+
+Sitemap: https://web.tretaworld.com/sitemap.xml
