@@ -179,12 +179,12 @@ a.ink:hover { color: var(--red-d); }
 .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: var(--nav-h); }
 
 /* logo lockup: matches the Treta Partners mark (tretaworld.com) */
-/* spacing measured on the glyph ink: the dot sits on the baseline with an equal 7px either side,
-   and the cap height of WEB is centred on the dot */
+/* measured on the glyph ink: the dot sits on the baseline, WEB's cap height (8px) matches the dot,
+   so both share a top and bottom line. The W's slanted edge reads as extra space, so its gap is 1px less. */
 .brand { display: inline-flex; align-items: baseline; flex: none; color: var(--ink); text-decoration: none; }
 .brand-word { font-size: 34px; font-weight: 600; line-height: 1; letter-spacing: -0.03em; }
-.brand-dot { flex: none; width: 8px; height: 8px; margin: 0 7px; border-radius: 50%; background: var(--red); }
-.brand-sub { margin-right: -0.28em; font-size: 10px; font-weight: 500; line-height: 1; letter-spacing: 0.28em; text-transform: uppercase; }
+.brand-dot { flex: none; width: 8px; height: 8px; margin: 0 6px 0 7px; border-radius: 50%; background: var(--red); }
+.brand-sub { margin-right: -0.2em; font-size: 11px; font-weight: 600; line-height: 1; letter-spacing: 0.2em; text-transform: uppercase; }
 .brand.light { color: var(--cream); }
 
 .nav-links { display: flex; align-items: center; gap: 4px; }
@@ -966,7 +966,8 @@ a.ink:hover { color: var(--red-d); }
   .flow-step:last-child { padding-bottom: 0; }
   body { font-size: 16px; }
   .brand-word { font-size: 30px; }
-  .brand-dot { width: 7px; height: 7px; margin-inline: 6px; }
+  .brand-dot { width: 7px; height: 7px; margin: 0 5px 0 6px; }
+  .brand-sub { font-size: 10px; }
   .nav-cta { display: none; }
   .hero { display: block; min-height: 0; }
   .hero-inner { padding-top: 48px; padding-bottom: calc(76vw + 8px); }

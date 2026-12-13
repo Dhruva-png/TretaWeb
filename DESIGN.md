@@ -36,7 +36,7 @@ One family: **Inter Tight**, weights 400, 500 and 600. No icon fonts, no text ar
 
 ## Logo
 
-`treta` 34px/600, a red 8px dot on the baseline with an equal 7px either side, then `WEB` 10px/500 with 0.28em tracking. The cap height of WEB is centred on the dot. On phones: 30px word, 7px dot, 6px gaps.
+`treta` 34px/600, a red 8px dot on the baseline, then `WEB` 11px/600 with 0.2em tracking. WEB's cap height equals the dot (8px), so the two share a top and bottom line. Gaps: 7px before the dot, 6px after (the W's slanted edge adds optical space). On phones: 30px word, 7px dot, WEB 10px, gaps 6px and 5px.
 
 ## Spacing and shape
 

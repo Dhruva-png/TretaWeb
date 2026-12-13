@@ -55,16 +55,21 @@ If sending fails, the visitor sees WhatsApp and email links with their message f
 
 Live at `web.tretaworld.com`, on the tretaworld.com Namecheap shared hosting (cPanel).
 
-- The site is a git clone of this repo in `~/web.tretaworld.com`, which is the domain's document root. An untracked `.htaccess` there turns off folder listings, hides `.git`, `.claude` and `README.md`, and redirects HTTP to HTTPS (cPanel's own "Force HTTPS Redirect" toggle is greyed out on this plan).
+- The site is a git clone of this repo in `~/web.tretaworld.com`, which is the domain's document root. An untracked `.htaccess` there turns off folder listings, serves `/404.html` for missing pages, hides `.git`, `.claude`, `build/`, `README.md` and `DESIGN.md`, and redirects HTTP to HTTPS (cPanel's own "Force HTTPS Redirect" toggle is greyed out on this plan). The previous version is saved beside it as `.htaccess.bak`.
 - **To publish a change:** rebuild, commit, push to `main`. A cPanel cron job runs `~/tretaweb-deploy.sh` every 5 minutes; it does a fast-forward `git pull` and logs each deploy (or failed pull) to `~/tretaweb-deploy.log`. A push is live within about 5 minutes.
 - To publish at once, run `~/tretaweb-deploy.sh` in cPanel → Terminal (needs SSH access on: cPanel → Manage Shell). Don't edit tracked files on the server: the pull is fast-forward only and will stop, logging "pull failed".
 - SSL is Namecheap's free certificate (SSL.com), installed by cPanel. The first one expires 28 June 2027; check it renews.
 
-Two one-off changes to the server's `.htaccess`. It isn't tracked, so make them by hand in cPanel → File Manager: add the first line, and use the second in place of the existing `RedirectMatch` line.
+The server's `.htaccess` is not tracked (a tracked one would stop the cron pull). Its contents, for reference:
 
 ```apache
+Options -Indexes
 ErrorDocument 404 /404.html
-RedirectMatch 404 /(\.git|\.claude|README\.md|DESIGN\.md|build/)
+RedirectMatch 404 ^/(\.git|\.claude|build)(/|$)
+RedirectMatch 404 ^/(README|DESIGN)\.md$
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 ```
 
 Analytics: put the GA4 measurement ID and the Search Console verification code in `SITE.ga4` and `SITE.gsc` in `build/site.mjs`, then rebuild. Both stay off until set.
