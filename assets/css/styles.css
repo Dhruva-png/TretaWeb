@@ -661,6 +661,7 @@ a.ink:hover { color: var(--red-d); }
 
 /* process on service pages */
 .proc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 0; padding: 0; list-style: none; background: var(--line-2); border: 1px solid var(--line-2); }
+.proc.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .proc-step { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; padding: 26px 24px; background: var(--paper); }
 .proc-step::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--c); }
 .proc-n { font-size: 15px; font-weight: 600; color: var(--ink-3); padding-top: 2px; }
@@ -812,6 +813,30 @@ a.ink:hover { color: var(--red-d); }
 .f-legal { display: flex; gap: 22px; }
 .f-legal a { color: var(--c-2); text-underline-offset: 3px; }
 .f-legal a:hover { color: var(--cream); }
+.f-btn { padding: 0; border: 0; background: none; font: inherit; color: var(--c-2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.f-btn:hover { color: var(--cream); }
+.f-reg { margin-top: 14px; font-size: 14px; line-height: 1.55; color: var(--c-3); }
+
+/* cookie choice: shown only when SITE.ga4 is set. Both buttons carry the same weight. */
+.consent {
+  position: fixed; left: 20px; bottom: 20px; z-index: 80; width: min(420px, calc(100vw - 40px));
+  padding: 20px; background: var(--ink); color: var(--cream); border: 1px solid var(--c-line);
+}
+.consent p { font-size: 15px; line-height: 1.5; color: var(--c-2); }
+.consent a { color: var(--cream); text-underline-offset: 3px; }
+.consent div { display: flex; gap: 10px; margin-top: 14px; }
+.consent .btn { flex: 1 1 0; }
+
+/* people on the About page */
+.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 32px; }
+.person img { width: 100%; aspect-ratio: 1; object-fit: cover; margin-bottom: 16px; background: var(--alt); }
+.person p { margin-top: 6px; font-size: 16px; color: var(--ink-2); }
+.person .person-role { font-size: 15px; font-weight: 500; color: var(--red-d); }
+.person .more { margin-top: 12px; }
+
+/* price table on /worldwide/ */
+.wtable th small, .wtable td small { font-size: 14px; font-weight: 400; color: var(--ink-3); }
+.wtable tbody th small { display: block; margin-top: 2px; }
 .footer-mark {
   display: flex; align-items: flex-end; justify-content: center;
   margin: clamp(40px, 5vw, 72px) 0 -0.17em;
@@ -975,7 +1000,10 @@ a.ink:hover { color: var(--red-d); }
   .ctas .btn { flex: 1 1 auto; }
   .field-row { grid-template-columns: minmax(0, 1fr); }
   .form > .btn { justify-self: stretch; }
-  .diffs, .svc-grid, .benefit-grid, .benefit-grid.three, .proc, .benefits, .qb-opts { grid-template-columns: minmax(0, 1fr); }
+  .diffs, .svc-grid, .benefit-grid, .benefit-grid.three, .proc, .proc.four, .benefits, .qb-opts { grid-template-columns: minmax(0, 1fr); }
+  .wtable th:nth-child(4), .wtable td:nth-child(4) { display: none; }
+  .wtable td { white-space: nowrap; }
+  .wtable td small { display: block; }
   .diff, .diff + .diff, .benefit, .benefit + .benefit, .benefit:nth-child(n) { padding: 22px 0 4px; border-left: 0; }
   .diff + .diff, .benefit + .benefit { margin-top: 18px; border-top: 1px solid var(--line); }
   .mm-sub { grid-template-columns: minmax(0, 1fr); }
@@ -994,6 +1022,19 @@ a.ink:hover { color: var(--red-d); }
   .ptable td { white-space: normal; }
   .ptable tbody th a { gap: 8px; }
   .ptable tbody th .i { display: none; }
+
+  /* home page on phones: the short version. Full detail is one tap away on each page. */
+  .svc-home .svc-card { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 2px 14px; padding: 16px; }
+  .svc-home .svc-ic { grid-row: span 2; width: 40px; height: 40px; margin: 0; }
+  .svc-home .svc-ic .i { width: 22px; height: 22px; }
+  .svc-home .svc-card h3 { grid-column: 2; font-size: 18px; }
+  .svc-home .svc-from { grid-column: 2; }
+  .svc-home .svc-card > p { display: none; }
+  .svc-home .svc-go { grid-column: 3; grid-row: 1 / span 2; margin: 0; font-size: 0; gap: 0; }
+  .svc-home .svc-go .i { width: 20px; height: 20px; }
+  .home .price-notes > div:not(.ctas) { display: none; }
+  .home .flow-step p:last-child { display: none; }
+  .home .flow-step { padding-bottom: 20px; }
   .footer-top { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 24px; }
   .footer-bottom { flex-direction: column; }
   .prose { font-size: 17px; }
@@ -1002,6 +1043,7 @@ a.ink:hover { color: var(--red-d); }
 
   .wa-float { display: none; }
   .toast { bottom: 92px; }
+  .consent { left: 0; right: 0; bottom: 0; width: auto; border-width: 1px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
   .mbar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
     display: flex; gap: 10px;

@@ -9,7 +9,7 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import {
   SITE, esc, num, aed, icon, waHref, page, pageHero, secHead, ticks, faqSection, ctaBand,
-  tierCards, unitLabel, btnQuote, btnWA, more, setServices
+  tierCards, unitLabel, btnQuote, btnWA, btnBook, legalRows, more, setServices
 } from "./site.mjs";
 import { SERVICES } from "./services.mjs";
 import { ARTICLES } from "./articles.mjs";
@@ -121,11 +121,12 @@ const kitCard = (heading = true) => `<div class="kit-card cross">
 </div>`;
 
 const orgSchema = {
-  "@context": "https://schema.org", "@type": "Organization", name: "TretaWeb", url: SITE.url,
+  "@context": "https://schema.org", "@type": "Organization", name: "TretaWeb", alternateName: "TretaWeb by Treta World", url: SITE.url,
   logo: `${SITE.url}/assets/img/favicon.svg`, email: SITE.email,
-  description: "TretaWeb is the technology division of Treta World, providing website and app development, branding, managed IT, cybersecurity, cloud and AI automation to businesses in the UAE and GCC.",
+  description: "TretaWeb is the technology division of Treta World, providing website and app development, branding, managed IT, cybersecurity, cloud and AI automation from Dubai to businesses in the UAE and worldwide.",
   parentOrganization: { "@type": "Organization", name: "Treta World", url: "https://tretaworld.com/" },
-  areaServed: [{ "@type": "Country", name: "United Arab Emirates" }],
+  areaServed: [{ "@type": "Country", name: "United Arab Emirates" }, "Worldwide"],
+  ...(SITE.legal.company ? { legalName: SITE.legal.company } : {}),
   contactPoint: { "@type": "ContactPoint", contactType: "sales", email: SITE.email, telephone: "+971529729294", availableLanguage: ["English", "Arabic"] }
 };
 const provider = { "@type": "Organization", name: "TretaWeb", url: SITE.url };
@@ -136,13 +137,6 @@ const add = (p) => pages.push({ v: V, ...p });
 
 /* ===== HOME ===== */
 {
-  const benefits = [
-    ["Stronger online presence", "A professional website and brand that help customers and partners take you seriously.", ["web", "design"]],
-    ["Better customer experience", "Apps, chat and WhatsApp that let customers book, buy and get answers without waiting.", ["apps", "ai"]],
-    ["Less manual work", "Automations that move data between your tools and handle routine questions.", ["ai"]],
-    ["Dependable IT", "Supported devices, secure accounts and backups, so your team can get on with its work.", ["managed", "security", "cloud"]],
-    ["Improved visibility", "Fast, well-structured pages that give Google what it needs to list your business.", ["web"]]
-  ];
   const priceRows = SERVICES.map((s) => {
     const f = fromPrices(s);
     const mo = f.mo != null ? `From ${aed(f.mo)}` : (s.id === "apps" ? "Support quoted separately" : "No monthly fee");
@@ -151,20 +145,17 @@ const add = (p) => pages.push({ v: V, ...p });
   }).join("\n");
   const homeFaqs = [
     ["How much do your services cost?", `Prices are published on our <a class="ink" href="/pricing/">pricing page</a>. Websites start at AED 999, Managed IT at AED 399 a month and automation at AED 2,999. ${TERMS.vat} Your written quote confirms the final price.`],
-    ["How long does a project take?", "A one-page website takes about 5 working days and a company website about 2 weeks. A first version of an app takes about 5 to 10 weeks. Every quote includes a timeline."],
-    ["Who owns the website, app and accounts?", "You do. Code, design files, domains and admin accounts are set up in your company's name. If you ever move on, you take everything with you."],
-    ["Do you provide hosting?", "Yes. Website hosting is part of our monthly Care plans, from AED 199. Cloud services such as AWS, Azure and Microsoft 365 are billed by the provider to your company, and we can manage them for you."],
-    ["How many revisions are included?", "Each package states its revision rounds. For example, the Logo Starter includes 2 rounds and the Launch Page 1 round. Your written quote confirms the number for your project."],
-    ["What support do I get after launch?", "Bugs are fixed free for 30 days after launch. After that, monthly plans cover updates and support, or we bill small changes at AED 199 an hour in 30-minute blocks."],
-    ["Can I pay in instalments?", "Yes. Projects over AED 3,000 can be paid in three equal parts, at kick-off, at the midpoint and at launch, with no interest."],
-    ["Do you work in Arabic?", "Yes. We build Arabic websites, our assistants answer in Arabic and English, and we can run your project in either language."]
+    ["How long does a project take?", "A one-page website takes about 5 working days, a company website about 2 weeks and an online store about 3 weeks, once we have your content. Every quote includes a timeline."],
+    ["Do you work with businesses outside the UAE?", `Yes. We build websites and online stores remotely, with calls arranged around your time zone. See <a class="ink" href="/worldwide/">how it works from overseas</a>.`],
+    ["Who owns the website and accounts?", "You do. Code, design files, domains and admin accounts are set up in your company's name. If you ever move on, you take everything with you."],
+    ["What happens after launch?", "Bugs are fixed free for 30 days. After that, monthly plans cover hosting, updates and support, or we bill small changes at AED 199 an hour in 30-minute blocks."]
   ];
 
   add({
     path: "/", file: "index.html",
-    title: "TretaWeb | Website and IT Services in the UAE",
-    ogTitle: "TretaWeb | Your technology partner. From launch to growth.",
-    description: "Website, app and IT services for UAE businesses: web and app development, branding, managed IT, cybersecurity, cloud and AI automation. Published prices in AED.",
+    title: "TretaWeb by Treta World | Websites and IT Services, Dubai",
+    ogTitle: "TretaWeb by Treta World | Websites and online stores at a fixed price",
+    description: "Websites, online stores, apps and IT services from Dubai, for businesses in the UAE and worldwide. Published prices, fixed written quotes and one accountable team.",
     schema: [orgSchema],
     scripts: ["globe.js"],
     bodyClass: "home",
@@ -173,19 +164,19 @@ const add = (p) => pages.push({ v: V, ...p });
   <canvas id="globe" aria-hidden="true"></canvas>
   <div class="hero-shade" aria-hidden="true"></div>
   <div class="wrap hero-inner">
-    <p class="eyebrow light rise">Website, app and IT services in the UAE</p>
-    <h1>Your technology partner. <span class="mute">From launch to growth.</span></h1>
-    <p class="hero-sub rise" style="--d:2">We build websites, apps and digital solutions, manage your IT and help businesses use technology more effectively. One accountable team. Transparent pricing. Practical solutions.</p>
-    <div class="ctas rise" style="--d:3">
+    <p class="eyebrow light">Built in Dubai, for the UAE and worldwide</p>
+    <h1>Websites and online stores. <span class="mute">Fixed price, live in weeks.</span></h1>
+    <p class="hero-sub">You see the price before you call, one team runs the whole project, and everything is set up in your company's name. We look after apps, IT and automation too.</p>
+    <div class="ctas">
       ${btnQuote("btn-light")}
-      <a class="btn btn-out-l" href="/services/">Explore Services</a>
+      ${btnBook("btn-out-l") || '<a class="btn btn-out-l" href="/pricing/">See prices</a>'}
     </div>
-    <ul class="hero-trust rise" style="--d:4">
+    <ul class="hero-trust">
       <li>${icon("check")}Free 30-minute call</li>
       <li>${icon("check")}Written quote within 48 hours</li>
-      <li>${icon("check")}Prices in AED, before you call</li>
+      <li>${icon("check")}Published prices</li>
     </ul>
-    <p class="hero-alt rise" style="--d:5">Prefer to chat? <a href="${waHref()}" target="_blank" rel="noopener">${icon("wa")}WhatsApp us</a></p>
+    <p class="hero-alt">Prefer to chat? <a href="${waHref()}" target="_blank" rel="noopener">${icon("wa")}WhatsApp us</a></p>
   </div>
 </section>
 
@@ -195,7 +186,7 @@ const add = (p) => pages.push({ v: V, ...p });
       ["/launch-kit/", "kit", "Package", "Logo, website and email for " + aed(KIT.price)],
       ["/pricing/#quote-builder", "chart", "Quote builder", "Price your project, item by item, before you call"],
       ["/insights/business-website-cost-uae/", "doc", "Guide", "How much does a business website cost in the UAE?"],
-      ["/our-work/", "web", "Our work", "How we built and host this website"]
+      ["/worldwide/", "web", "Outside the UAE", "Launch an online store in the UAE from overseas"]
     ].map(([href, ic, k, t]) => `<a class="path" href="${href}"><span class="path-ic">${icon(ic)}</span><span class="path-t"><small>${k}</small>${esc(t)}</span>${icon("arr")}</a>`).join("\n    ")}
   </div>
 </nav>
@@ -213,7 +204,7 @@ const add = (p) => pages.push({ v: V, ...p });
   </div>
 </section>
 
-<section class="section alt" id="services">
+<section class="section alt svc-home" id="services">
   <div class="wrap">
     ${secHead("Services", 'Seven services. <span class="mute">One accountable team.</span>', "Start with what you need now and add the rest as you grow.", more("/services/", "All services"))}
     <div class="svc-grid">
@@ -241,15 +232,6 @@ const add = (p) => pages.push({ v: V, ...p });
       ${more("/launch-kit/", "Full Launch Kit details")}
     </div>
     ${kitCard()}
-  </div>
-</section>
-
-<section class="section line" id="benefits">
-  <div class="wrap">
-    ${secHead("Business benefits", 'Technology that pays for itself <span class="mute">in time, trust and customers.</span>')}
-    <ol class="benefits">
-      ${benefits.map(([t, d, ids], i) => `<li class="benefit reveal" style="--d:${i}"><span class="b-n">0${i + 1}</span><h3>${t}</h3><p>${d}</p><span class="b-links">${ids.map((id) => `<a href="/${svc(id).slug}/">${esc(svc(id).name)}</a>`).join("")}</span></li>`).join("\n      ")}
-    </ol>
   </div>
 </section>
 
@@ -296,6 +278,106 @@ ${proofSection(PROOF)}
 ${faqSection(homeFaqs, { title: "Questions, answered." })}
 
 ${ctaBand({ title: 'Start with a <span class="mute">conversation.</span>' })}
+`
+  });
+}
+
+/* ===== WORLDWIDE ===== */
+{
+  /* The dirham is pegged at AED 3.6725 to the US dollar. Rounded to the nearest 5. */
+  const usd = (n) => `USD ${num(Math.round(n / 3.6725 / 5) * 5)}`;
+  const web = cat("web").tiers, store = web.find((t) => t.name === "Online Store"), site = web.find((t) => t.name === "Startup Site");
+  const care = cat("care").tiers.find((t) => t.name === "Care");
+  const quoteStore = `/contact/?service=website-development-uae&amp;package=${encodeURIComponent(store.name)}`;
+  const faqs = [
+    ["Do I need a UAE company before we start?", "Not to plan or build the website. To sell in the UAE you'll usually need a licence or a local partner, and payment providers normally ask for one before they approve an account. TretaWeb doesn't handle licensing, but our sister team, Treta Partners, works on GCC market entry and can talk it through with you."],
+    ["We don't sell in the UAE. Can you still build our website?", "Yes. We build websites and stores for businesses in any country. Tell us your market and we'll quote for the payment methods and languages it needs."],
+    ["What time zone do you work in?", "Dubai, which is UTC+4 all year. In January, 2pm here is 10am in London and 11am in Paris, and 10am here is 5pm in Sydney. We'll suggest call times that fall in both working days where we can."],
+    ["Can you build the site in Arabic?", `Yes. We can add a full Arabic version with a right-to-left layout. On the ${esc(site.name)} it costs AED 699. For an online store we quote it, because it depends on how many products need translating.`],
+    ["How do we pay from abroad?", "Your written quote states the currency, the payment method and the payment dates, and nothing is billed until you approve it. Projects over AED 3,000 can be paid in three equal parts, at kick-off, at the midpoint and at launch."],
+    ["Who owns the store?", "You do. The domain, store account, website files and admin logins are set up in your company's name and handed over at launch."]
+  ];
+  const rows = [
+    [store.name, "Shopify or WooCommerce, up to 100 products loaded", store.price, "one-time", "About 3 weeks"],
+    [site.name, "Up to 6 pages your team can edit", site.price, "one-time", "About 2 weeks"],
+    [`${care.name} plan`, "Hosting, backups, updates and email support", care.price, "a month", "Optional"]
+  ];
+  add({
+    path: "/worldwide/", file: "worldwide/index.html",
+    title: "Online Stores for Brands Launching in the UAE | TretaWeb",
+    description: "Launching in the UAE from overseas? TretaWeb in Dubai builds online stores and websites with local payments and Arabic, at published prices with a fixed quote.",
+    crumbs: [["Outside the UAE", "/worldwide/"]],
+    schema: [{
+      "@context": "https://schema.org", "@type": "Service", name: "Websites and online stores for businesses outside the UAE", serviceType: "E-commerce website development",
+      description: "Online stores and websites built in Dubai for overseas businesses, including brands launching in the UAE.",
+      url: `${SITE.url}/worldwide/`, provider, areaServed: "Worldwide",
+      offers: { "@type": "AggregateOffer", priceCurrency: "AED", lowPrice: site.price, highPrice: store.price, offerCount: 2 }
+    }],
+    body: `
+${pageHero({
+      crumbs: [["Outside the UAE", "/worldwide/"]], eyebrow: "For businesses outside the UAE",
+      h1: "Launching in the UAE? Open with a store that's ready to sell.",
+      lead: "We build online stores and websites from Dubai for businesses in other countries. Local payment options, Arabic when you need it, and a price you can see before you call.",
+      ctas: btnQuote("btn-dark", quoteStore) + (btnBook("btn-out") || btnWA("btn-out", "Hello TretaWeb, we're based outside the UAE and would like a quote.")),
+      aside: `<aside class="glance" aria-label="At a glance">
+      <p class="glance-h">${icon("web")}At a glance</p>
+      <dl>
+        <div><dt>Online store</dt><dd>${aed(store.price)} <small>about ${usd(store.price)}</small></dd></div>
+        <div><dt>Website, up to 6 pages</dt><dd>${aed(site.price)} <small>about ${usd(site.price)}</small></dd></div>
+        <div><dt>Your quote</dt><dd>Fixed, within 48 hours of a call</dd></div>
+        <div><dt>Time in Dubai</dt><dd><time class="dxb">--:--</time> <small>UTC+4 all year</small></dd></div>
+      </dl>
+      <a class="more light" href="#prices">See what's included${icon("arr")}</a>
+    </aside>`
+    })}
+
+<section class="section" id="uae-ready">
+  <div class="wrap">
+    ${secHead("Ready for the UAE", 'What we set up <span class="mute">for selling here.</span>', "A store that works at home often needs changes before it works in the UAE. These are part of the Online Store package unless we say otherwise.")}
+    <div class="benefit-grid">
+      <article class="bcard"><span class="b-n">01</span><h3>Local payments</h3><p>Cards and Apple Pay, plus instalments through Tabby or Tamara. Each provider approves merchants itself, so we tell you early what it will ask you for.</p></article>
+      <article class="bcard"><span class="b-n">02</span><h3>Shipping and VAT</h3><p>Prices in dirhams, UAE shipping rules and 5% VAT set up at checkout, with order and cart emails that match.</p></article>
+      <article class="bcard"><span class="b-n">03</span><h3>Arabic</h3><p>A full right-to-left version of your store, not just translated buttons. This is optional, and we quote it separately.</p></article>
+      <article class="bcard"><span class="b-n">04</span><h3>WhatsApp</h3><p>We can add a WhatsApp button, so customers can ask a question before they buy.</p></article>
+    </div>
+    <p class="backed">Need more than a store? Our sister team, <a href="https://tretaworld.com/" rel="noopener">Treta Partners</a>, runs GCC market entry, brand launches and e-commerce growth.</p>
+  </div>
+</section>
+
+<section class="section alt" id="prices">
+  <div class="wrap">
+    ${secHead("Prices", 'Published prices, <span class="mute">easy to convert.</span>', "We price in UAE dirhams. The dirham is fixed to the US dollar, so the dollar figure barely moves.")}
+    <div class="table-wrap">
+      <table class="ptable wtable">
+        <caption class="sr">Main packages in AED with approximate US dollar prices, excluding VAT</caption>
+        <thead><tr><th scope="col">Package</th><th scope="col">Price</th><th scope="col">About</th><th scope="col">Live in</th></tr></thead>
+        <tbody>
+${rows.map(([n, d, p, per, when]) => `<tr><th scope="row">${esc(n)}<small>${esc(d)}</small></th><td>${aed(p)} <small>${per}</small></td><td>${usd(p)}</td><td>${when}</td></tr>`).join("\n")}
+        </tbody>
+      </table>
+    </div>
+    <p class="fine">Dollar prices are approximate, at the official rate of AED 3.6725. Prices exclude 5% VAT, and your quote will say whether it applies to you. Timelines start once we have your content. Domains, Shopify, paid apps and payment fees are billed to you by the provider.</p>
+    <div class="ctas">${more("/pricing/", "All packages and prices")}${more("/pricing/#quote-builder", "Build an estimate")}</div>
+  </div>
+</section>
+
+<section class="section" id="remote">
+  <div class="wrap">
+    ${secHead("Working from a distance", 'Four steps, <span class="mute">no flights.</span>')}
+    <ol class="proc four">
+      ${[
+        ["Free call", "Day 1", "Thirty minutes on what you sell, where you're launching and what already exists.", "A time that suits you"],
+        ["Fixed quote", "Within 48 hours", "Scope, exclusions, price, currency, payment dates and timeline, in writing.", "Your approval"],
+        ["Build and review", "2 to 3 weeks", "You follow progress on a private preview link and send comments when it suits your day.", "Content, product data and feedback"],
+        ["Launch and handover", "Launch day", "We go live, hand over every login in your company's name and fix bugs free for 30 days.", "Domain access"]
+      ].map(([t, when, d, you], i) => `<li class="proc-step" style="--c:${STEP_COLORS[i]}"><span class="proc-n">0${i + 1}</span><div class="proc-body"><p class="proc-when">${when}</p><h3>${t}</h3><p>${d}</p><p class="proc-you"><b>From you:</b> ${you}</p></div></li>`).join("\n      ")}
+    </ol>
+  </div>
+</section>
+
+${faqSection(faqs, { title: "Questions from overseas." })}
+
+${ctaBand({ title: 'Tell us where <span class="mute">you\'re launching.</span>', text: "Send us your website and your target market. A person replies within one business day, and the first call is free." })}
 `
   });
 }
@@ -564,6 +646,7 @@ ${ctaBand({ title: `Launch with one team, <span class="mute">at one price.</span
   const pricingFaqs = [
     ["Are these prices final?", "They're starting prices for the scope listed. After a free call we send a fixed, itemised quote within 48 hours, and that's the price you pay unless you change the scope."],
     ["Do prices include VAT?", "No. All prices are in UAE dirhams and exclude 5% VAT, which is added to the invoice."],
+    ["Can I pay from outside the UAE?", `Yes. The dirham is fixed to the US dollar, so prices convert predictably. Your written quote states the currency and payment method before work starts. See <a class="ink" href="/worldwide/">working with us from overseas</a>.`],
     ["What's the difference between one-time and monthly fees?", "One-time fees cover a project: design, build, setup and launch. Monthly fees cover ongoing services such as hosting, care, managed IT and cloud operations."],
     ["Can I pay in instalments?", "Yes. Projects over AED 3,000 can be split into three equal payments: at kick-off, at the midpoint and at launch. No interest, no third-party financing."],
     ["How long is a quote valid?", "Written quotes are valid for 30 days. After that, we'll confirm the price again before starting."],
@@ -802,7 +885,7 @@ add({
 ${pageHero({
     crumbs: [["About", "/about/"]], eyebrow: "About",
     h1: "About TretaWeb",
-    lead: "TretaWeb is the technology division of Treta World. We help startups, SMEs and established businesses in the UAE and GCC launch, run and improve their websites, apps and IT.",
+    lead: "TretaWeb is the technology division of Treta World. From Dubai, we help startups, SMEs and established businesses in the UAE and overseas launch, run and improve their websites, apps and IT.",
     ctas: btnQuote("btn-dark") + btnWA("btn-out")
   })}
 <section class="section">
@@ -816,6 +899,14 @@ ${pageHero({
     </ul>
   </div>
 </section>
+${SITE.people.length ? `<section class="section line" id="people">
+  <div class="wrap">
+    ${secHead("Who we are", 'The people <span class="mute">you\'ll deal with.</span>')}
+    <div class="people">
+      ${SITE.people.map((p) => `<article class="person">${p.photo ? `<img src="${p.photo}" alt="${esc(p.name)}" width="320" height="320" loading="lazy" decoding="async" />` : ""}<h3>${esc(p.name)}</h3><p class="person-role">${esc(p.role)}</p>${p.bio ? `<p>${esc(p.bio)}</p>` : ""}${p.linkedin ? `<a class="more" href="${p.linkedin}" target="_blank" rel="noopener">LinkedIn${icon("arr")}</a>` : ""}</article>`).join("\n      ")}
+    </div>
+  </div>
+</section>` : ""}
 <section class="section alt">
   <div class="wrap">
     ${secHead("Who we work with", 'From first website <span class="mute">to growing operations.</span>')}
@@ -842,12 +933,13 @@ ${pageHero({
   <div class="wrap split-sec">
     <div class="sec-a">
       <p class="eyebrow">Where we operate</p>
-      <h2>Based in Dubai. <span class="mute">Serving the UAE and GCC.</span></h2>
+      <h2>Based in Dubai. <span class="mute">Working in the UAE and worldwide.</span></h2>
     </div>
     <div>
-      <p class="body">We work with clients across the UAE and the wider GCC. Support runs on WhatsApp and email in English and Arabic, and our Team and Secure managed IT plans include a monthly on-site visit.</p>
+      <p class="body">We work across the UAE and the wider GCC, and we build websites and online stores remotely for <a class="ink" href="/worldwide/">businesses in other countries</a>. Support runs on WhatsApp and email in English and Arabic. In the UAE, our Team and Secure managed IT plans include a monthly on-site visit.</p>
       <dl class="terms">
-        <div><dt>Company</dt><dd>TretaWeb, a Treta World company</dd></div>
+        <div><dt>Company</dt><dd>TretaWeb, a Treta World company</dd></div>${legalRows().map(([k, v]) => `
+        <div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}
         <div><dt>Based in</dt><dd>Dubai, United Arab Emirates</dd></div>
         <div><dt>Email</dt><dd><a class="ink" href="mailto:${SITE.email}">${SITE.email}</a></dd></div>
         <div><dt>WhatsApp</dt><dd><a class="ink" href="${waHref()}" target="_blank" rel="noopener">${SITE.waDisplay}</a></dd></div>
@@ -934,7 +1026,7 @@ ${ctaBand({ title: 'Want a quote <span class="mute">you can compare?</span>' })}
   const opts = [...SERVICES.map((s) => [s.slug, s.name]), ["launch-kit", "Launch Kit"], ["not-sure", "Not sure yet"]];
   add({
     path: "/contact/", file: "contact/index.html",
-    title: "Contact TretaWeb | Get a Quote in the UAE",
+    title: "Contact TretaWeb | Get a Quote, UAE and Worldwide",
     description: "Get a quote from TretaWeb for a website, app, branding, managed IT, cybersecurity, cloud or AI project. A person replies within one business day.",
     crumbs: [["Contact", "/contact/"]],
     bodyClass: "contact-page",
@@ -947,7 +1039,8 @@ ${ctaBand({ title: 'Want a quote <span class="mute">you can compare?</span>' })}
       <h1>Get a quote.</h1>
       <p class="lead light">Tell us what you need. A person replies within one business day, and your written quote follows within 48 hours of a free call.</p>
       <div class="ctas">
-        ${btnWA("btn-light")}
+        ${btnBook("btn-light")}
+        ${btnWA(SITE.booking ? "btn-out-l" : "btn-light")}
         <a class="btn btn-out-l" href="mailto:${SITE.email}">${icon("mail")}${SITE.email}</a>
       </div>
       <ol class="next">
@@ -956,7 +1049,8 @@ ${ctaBand({ title: 'Want a quote <span class="mute">you can compare?</span>' })}
         <li><b>You get a quote</b><span>Fixed and itemised, within 48 hours. Nothing is billed until you approve it.</span></li>
       </ol>
       <p class="clock"><span class="live" aria-hidden="true"></span><span>It's <time class="dxb">--:--</time> in Dubai right now.</span></p>
-      <p class="fine light">Building an estimate first? Try the <a href="/pricing/#quote-builder">quote builder</a>.</p>
+      <p class="fine light">Building an estimate first? Try the <a href="/pricing/#quote-builder">quote builder</a>. Based outside the UAE? See <a href="/worldwide/">how we work from overseas</a>.</p>${legalRows().length ? `
+      <p class="fine light">${legalRows().map(([k, v]) => `${k}: ${esc(v)}`).join("<br />")}</p>` : ""}
     </div>
 
     <div>
@@ -1012,7 +1106,7 @@ legal("/privacy/", "Privacy Notice | TretaWeb", "Privacy notice",
   <li><b>Messages.</b> If you contact us on WhatsApp or by email, we receive what you send and your contact details.</li>
   <li><b>Technical data.</b> Our hosting provider keeps standard server logs, such as IP address, browser type, pages requested and the time of the request, to run and protect the site.</li>
   <li><b>Quote builder selections.</b> The packages you pick are saved in your own browser so they're still there when you come back. They're not sent to us unless you send the estimate.</li>${SITE.ga4 ? `
-  <li><b>Analytics.</b> We use Google Analytics to understand how visitors use the site, such as which pages are viewed. Google sets cookies to do this.</li>` : ""}
+  <li><b>Analytics, only if you allow it.</b> If you choose "Allow", we use Google Analytics to see which pages are viewed and whether the enquiry form, WhatsApp button and booking link are used. Google sets cookies to do this. If you choose "No thanks", it never loads. You can change your mind with "Cookie choice" at the foot of any page.</li>` : ""}
 </ul>
 <h2>How we use it</h2>
 <ul>

@@ -39,6 +39,58 @@
     toastT = setTimeout(() => el.classList.remove("show"), 3800);
   }
 
+  /* ---------- analytics: Google Analytics loads only if SITE.ga4 is set and the visitor allows it ---------- */
+  const GA = document.documentElement.dataset.ga4 || "";
+  const CONSENT_KEY = "tretaweb-analytics";
+  const getConsent = () => { try { return localStorage.getItem(CONSENT_KEY) || ""; } catch (e) { return ""; } };
+  const setConsent = (v) => { try { localStorage.setItem(CONSENT_KEY, v); } catch (e) { /* storage blocked */ } };
+
+  function loadGA() {
+    if (!GA || window.gtag) return;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag("js", new Date());
+    window.gtag("config", GA);
+    const s = document.createElement("script");
+    s.async = true;
+    s.src = `https://www.googletagmanager.com/gtag/js?id=${GA}`;
+    document.head.appendChild(s);
+  }
+  /* counts an action. Never send names, emails or message text. */
+  const track = (event, params) => { if (window.gtag && getConsent() === "yes") window.gtag("event", event, params || {}); };
+
+  function askConsent() {
+    if (!GA || $("#consent")) return;
+    const bar = document.createElement("div");
+    bar.className = "consent";
+    bar.id = "consent";
+    bar.setAttribute("role", "region");
+    bar.setAttribute("aria-label", "Cookie choice");
+    bar.innerHTML = `<p>May we use Google Analytics cookies to see which pages help people? <a href="/privacy/">Privacy notice</a></p>
+      <div><button type="button" class="btn btn-out-l btn-sm" data-v="no">No thanks</button><button type="button" class="btn btn-out-l btn-sm" data-v="yes">Allow</button></div>`;
+    bar.addEventListener("click", (e) => {
+      const v = e.target.closest("[data-v]");
+      if (!v) return;
+      const was = getConsent();
+      setConsent(v.dataset.v);
+      bar.remove();
+      if (v.dataset.v === "yes") loadGA();
+      else if (was === "yes") location.reload();   // stop a script that is already running
+    });
+    document.body.appendChild(bar);
+  }
+  if (GA) {
+    if (getConsent() === "yes") loadGA();
+    else if (!getConsent()) askConsent();
+    $$("[data-consent-open]").forEach((b) => b.addEventListener("click", askConsent));
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest("a[href]");
+      if (!a) return;
+      if (a.href.startsWith("https://wa.me/")) track("whatsapp_click", { page: location.pathname });
+      else if (a.hasAttribute("data-book")) track("booking_click", { page: location.pathname });
+    });
+  }
+
   /* ---------- header ---------- */
   const nav = $("#nav");
   const burger = $(".burger");
@@ -134,7 +186,7 @@
     h.setAttribute("aria-label", label);
     h.classList.add("sw");
   }
-  const heads = reduce ? [] : $$(".hero h1, .sec-head h2, .cta-copy h2, .split-sec .sec-a h2");
+  const heads = reduce ? [] : $$(".sec-head h2, .cta-copy h2, .split-sec .sec-a h2");   // the hero headline is never delayed
   heads.forEach(splitWords);
 
   if ("IntersectionObserver" in window) {
@@ -265,6 +317,7 @@
         const res = await fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || "send failed");
+        track("generate_lead", { form: form.id === "contact-form" ? "contact" : "quote_builder", service: form.elements.namedItem("service").value });
         showSent(form, form.elements.namedItem("name").value.trim());
       } catch (err) {
         btn.disabled = false;

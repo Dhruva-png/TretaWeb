@@ -7,10 +7,18 @@ export const SITE = {
   wa: "971529729294",
   waDisplay: "+971 52 972 9294",
   waText: "Hello TretaWeb, I would like a quote.",
-  /* Google Analytics 4 measurement ID, e.g. "G-ABC123". Empty = no analytics script. */
+  /* Google Analytics 4 measurement ID, e.g. "G-ABC123". Empty = no analytics and no consent bar.
+     When set, Analytics loads only after the visitor allows it (see main.js). */
   ga4: "",
   /* Google Search Console HTML-tag verification token. Empty = no tag. */
-  gsc: "",
+  gsc: "fZJHceJ5V_zay6bBWk7QoeqiTK4W4texbry1JnCmbrE",
+  /* Link to an online booking calendar. Empty = no "Book a call" button anywhere. */
+  booking: "",
+  /* Company details exactly as printed on the trade licence. Each line shows only when filled in. */
+  legal: { company: "", licence: "", address: "", trn: "" },
+  /* The people behind TretaWeb, for the About page. The section shows only when this has entries:
+     { name: "Full Name", role: "What they do here", bio: "One or two sentences.", photo: "/assets/img/people/name.jpg", linkedin: "https://…" } */
+  people: [],
   year: 2026
 };
 
@@ -56,6 +64,17 @@ export const btnQuote = (cls = "btn-dark", href = "/contact/", label = "Get a Qu
   `<a class="btn ${cls}" href="${href}">${label}${icon("arr")}</a>`;
 export const btnWA = (cls = "btn-out", text) =>
   `<a class="btn ${cls}" href="${waHref(text)}" target="_blank" rel="noopener">${icon("wa")}WhatsApp Us<span class="sr"> (opens WhatsApp)</span></a>`;
+/* shown only when SITE.booking is set */
+export const btnBook = (cls = "btn-out") => (SITE.booking
+  ? `<a class="btn ${cls}" data-book href="${SITE.booking}" target="_blank" rel="noopener">Book a free call<span class="sr"> (opens our calendar)</span></a>`
+  : "");
+/* [label, value] pairs for the company details that have been filled in */
+export const legalRows = () => [
+  ["Registered company", SITE.legal.company],
+  ["Trade licence", SITE.legal.licence],
+  ["Registered address", SITE.legal.address],
+  ["Tax registration number (TRN)", SITE.legal.trn]
+].filter(([, v]) => v);
 export const more = (href, label) => `<a class="more" href="${href}">${label}${icon("arr")}</a>`;
 
 /* ---------- navigation ---------- */
@@ -126,11 +145,11 @@ function footer() {
     <div class="footer-top">
       <div class="footer-brand">
         ${brand(true)}
-        <p>Websites, apps and IT for businesses in the UAE and GCC. One accountable team, with prices published in dirhams.</p>
+        <p>Websites, online stores and IT, built in Dubai for businesses in the UAE and worldwide. One accountable team, with published prices.</p>
         <div class="f-ctas">${btnQuote("btn-light btn-sm")}${btnWA("btn-out-l btn-sm")}</div>
       </div>
       ${col("Services", SERVICE_LIST.map((s) => [`/${s.slug}/`, esc(s.name)]))}
-      ${col("Company", [["/launch-kit/", "Launch Kit"], ["/pricing/", "Pricing"], ["/pricing/#quote-builder", "Quote builder"], ["/our-work/", "Our Work"], ["/how-we-work/", "How We Work"], ["/about/", "About"], ["/insights/", "Insights"]])}
+      ${col("Company", [["/launch-kit/", "Launch Kit"], ["/pricing/", "Pricing"], ["/pricing/#quote-builder", "Quote builder"], ["/worldwide/", "Outside the UAE"], ["/our-work/", "Our Work"], ["/how-we-work/", "How We Work"], ["/about/", "About"], ["/insights/", "Insights"]])}
       <div class="footer-col">
         <p class="f-h">Contact</p>
         <a class="flink" href="mailto:${SITE.email}">${SITE.email}</a>
@@ -144,8 +163,9 @@ function footer() {
     <div class="footer-bottom">
       <span>© ${SITE.year} TretaWeb, a Treta World company</span>
       <span>Prices in AED, excluding 5% VAT</span>
-      <span class="f-legal"><a href="/privacy/">Privacy notice</a><a href="/terms/">Website terms</a></span>
-    </div>
+      <span class="f-legal"><a href="/privacy/">Privacy notice</a><a href="/terms/">Website terms</a>${SITE.ga4 ? '<button type="button" class="f-btn" data-consent-open>Cookie choice</button>' : ""}</span>
+    </div>${legalRows().length ? `
+    <p class="f-reg">${legalRows().map(([k, v]) => `${k}: ${esc(v)}`).join(" · ")}</p>` : ""}
   </div>
   <div class="footer-mark" aria-hidden="true"><span>treta</span><i></i></div>
 </footer>`;
@@ -169,10 +189,6 @@ function head(o) {
     });
   }
   if (o.schema) ld.push(...[].concat(o.schema));
-  const ga = SITE.ga4
-    ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${SITE.ga4}"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","${SITE.ga4}");</script>`
-    : "";
   return `<head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -182,7 +198,7 @@ function head(o) {
   <meta name="theme-color" content="#0d0d0e" />
   ${SITE.gsc ? `<meta name="google-site-verification" content="${SITE.gsc}" />` : ""}
   <meta property="og:type" content="${o.ogType || "website"}" />
-  <meta property="og:site_name" content="TretaWeb" />
+  <meta property="og:site_name" content="TretaWeb by Treta World" />
   <meta property="og:locale" content="en_AE" />
   <meta property="og:url" content="${url}" />
   <meta property="og:title" content="${esc(o.ogTitle || o.title)}" />
@@ -191,7 +207,7 @@ function head(o) {
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="TretaWeb: your technology partner, from launch to growth. A dotted globe shows routes out of Dubai." />
+  <meta property="og:image:alt" content="TretaWeb: websites and online stores at a fixed price, live in weeks. A dotted globe shows routes out of Dubai." />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -200,7 +216,6 @@ function head(o) {
   <link rel="stylesheet" href="/assets/css/styles.css?v=${o.v}" />
   <script>document.documentElement.classList.add("js");</script>
   ${ld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join("\n  ")}
-  ${ga}
 </head>`;
 }
 
@@ -208,7 +223,7 @@ function head(o) {
 export function page(o) {
   const scripts = (o.scripts || []).map((s) => `<script src="/assets/js/${s}?v=${o.v}" defer></script>`).join("\n");
   return `<!doctype html>
-<html lang="en">
+<html lang="en"${SITE.ga4 ? ` data-ga4="${SITE.ga4}"` : ""}>
 ${head(o)}
 <body${o.bodyClass ? ` class="${o.bodyClass}"` : ""}>
 ${SPRITE}

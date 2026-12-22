@@ -50,6 +50,8 @@ One family: **Inter Tight**, weights 400, 500 and 600. No icon fonts, no text ar
 - **Cards:** 1px line grids (`svc-grid`, `benefit-grid`, `tiers`); the recommended tier is the one dark card. On a mouse, cards get a soft red highlight that follows the cursor.
 - **Lists of facts:** ruled rows (`terms`, `extras`, `kit-list`) instead of boxes.
 - **Process:** the connected flow (`flow`) on the home page; numbered cards (`proc`) on service pages; sticky stacked cards on How We Work.
+- **Phones:** the home page shows a short version (compact service rows, step titles only). The full detail stays on each inner page.
+- **Hero:** the home headline and buttons are never animated in, so they show as soon as the page loads.
 - **Proof:** real screenshots only, inside a browser frame (`frame`). Testimonials appear only when real and approved.
 
 ## Techniques taken from reference sites

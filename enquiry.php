@@ -6,6 +6,7 @@
 declare(strict_types=1);
 
 const TEAM_TO   = 'dhruva@tretaworld.com';
+const TEAM_COPY = 'dhruvasandeep@gmail.com';   // second inbox, so an enquiry is seen even when the first can't be opened. '' = off
 const MAIL_FROM = 'no-reply@tretaworld.com';   // must be a domain this server may send mail for (SPF)
 const FROM_NAME = 'TretaWeb';
 const WA_LINK   = 'https://wa.me/971529729294';
@@ -134,7 +135,10 @@ $body = "New enquiry from web.tretaworld.com\n\n"
     . "\nSent: {$when}\n"
     . "Reply to this email to answer {$name} directly.\n";
 
-$sent = send_mail(TEAM_TO, "New enquiry: {$label} from {$name}", $body, $email);
+$subject = "New enquiry: {$label} from {$name}";
+$sent = send_mail(TEAM_TO, $subject, $body, $email);
+$copied = TEAM_COPY !== '' && send_mail(TEAM_COPY, $subject, $body, $email);
+$sent = $sent || $copied;
 
 /* backup copy, so an enquiry is never lost to a mail problem */
 @file_put_contents(
@@ -152,6 +156,6 @@ $ack = 'Hello' . ($first !== '' ? " {$first}" : '') . ",\n\n"
     . "If it's urgent, you can WhatsApp us on +971 52 972 9294: " . WA_LINK . "\n\n"
     . "TretaWeb, a Treta World company\n"
     . "https://web.tretaworld.com\n";
-send_mail($email, "We've received your enquiry | TretaWeb", $ack, TEAM_TO);
+send_mail($email, "We've received your enquiry | TretaWeb", $ack, TEAM_COPY !== '' ? TEAM_TO . ', ' . TEAM_COPY : TEAM_TO);
 
 finish(true);

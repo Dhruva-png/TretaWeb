@@ -22,7 +22,7 @@ export const WORK = [
     deliverables: ["Responsive website", "Quote builder", "Enquiry handling", "Hosting and deployment setup", "SEO foundation"],
     outcome: "Live at web.tretaworld.com. Approved changes publish automatically within about 5 minutes.",
     images: [
-      { src: "/assets/img/work/tretaweb-home.jpg", alt: "The TretaWeb home page on a desktop screen, with the headline Your technology partner, from launch to growth, over a dotted globe.", w: 1200, h: 750 },
+      { src: "/assets/img/work/tretaweb-home.jpg", alt: "The TretaWeb home page on a desktop screen, with the headline Websites and online stores, fixed price, live in weeks, over a dotted globe.", w: 1200, h: 750 },
       { src: "/assets/img/work/tretaweb-pricing.jpg", alt: "The TretaWeb quote builder, with packages grouped by service and an itemised estimate showing one-time and monthly totals.", w: 1200, h: 750 }
     ],
     url: "https://web.tretaworld.com/"
